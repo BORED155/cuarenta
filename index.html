@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuarenta</title>
+<style>
+:root{--base:#1f6b3a;--fondo:radial-gradient(circle at 50% 40%,#2a8a4c,#1f6b3a 60%,#0f3d20);--texto:#f3f1e7;--carta:#fffdf6;--rojo:#c0262d;--negro:#1b1b1b;--acento:#f2c14e;--panel:rgba(0,0,0,.25);--linea:rgba(255,255,255,.25);--dorso:url(img/escudo-quito.png) center/64% auto no-repeat,linear-gradient(90deg,#3d8fd6 0 25%,#d52b1e 25% 75%,#3d8fd6 75%);--radio:8px;--sombra:0 1px 0 rgba(0,0,0,.15),0 2px 3px rgba(0,0,0,.25),0 8px 16px rgba(0,0,0,.3);--fieltro:radial-gradient(circle,#30a05a,#1c6a39);--madera:#6b3f1d;--madera-claro:#a8693a;--madera-oscuro:#3a200d}
+[data-tema=moderno]{--base:#0f172a;--fondo:linear-gradient(160deg,#0f172a,#1e293b);--texto:#e2e8f0;--carta:#f8fafc;--rojo:#e11d48;--negro:#0f172a;--acento:#22d3ee;--panel:rgba(148,163,184,.12);--linea:rgba(34,211,238,.35);--dorso:url(img/escudo-quito.png) center/64% auto no-repeat,linear-gradient(90deg,#3d8fd6 0 25%,#d52b1e 25% 75%,#3d8fd6 75%);--radio:14px;--sombra:0 2px 4px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.45);--fieltro:linear-gradient(145deg,#1e293b,#111827);--madera:#334155;--madera-claro:#64748b;--madera-oscuro:#0f172a}
+[data-tema=quito]{--base:#0b1a4a;--fondo:linear-gradient(180deg,rgba(4,10,42,.35),rgba(4,10,42,.15) 45%,rgba(4,10,42,.8)),url(img/san-francisco-noche.jpg) center 35%/cover no-repeat;--texto:#fff;--carta:#fffaf0;--rojo:#d6232a;--negro:#10204a;--acento:#ffd23f;--panel:rgba(214,35,42,.55);--linea:rgba(255,210,63,.6);--dorso:url(img/escudo-quito.png) center/64% auto no-repeat,linear-gradient(90deg,#3d8fd6 0 25%,#d52b1e 25% 75%,#3d8fd6 75%);--fieltro:radial-gradient(circle,#2a62c4,#123a8c);--madera:#9b1d22;--madera-claro:#d0453b;--madera-oscuro:#4f0b0e}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;min-height:100vh;background:var(--fondo);background-color:var(--base);background-attachment:fixed;color:var(--texto);font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 16px;gap:10px}
+#fuegos{position:fixed;left:0;bottom:0;z-index:-1;pointer-events:none;display:none}
+#fuegos{top:0;width:100%;height:100%}
+[data-tema=quito] #fuegos{display:block}
+.celebrando #fuegos{display:block;z-index:30}
+.victoria{position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding:16px;background:radial-gradient(circle,rgba(0,0,0,.55),rgba(0,0,0,.92))}
+.vic-caja{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.vic-num{font-size:clamp(7rem,28vw,15rem);font-weight:900;line-height:.85;color:var(--acento);-webkit-text-stroke:4px #1b1b1b;text-shadow:0 10px 0 var(--rojo),0 0 60px var(--acento),0 0 140px var(--acento);animation:vicEntra 1s cubic-bezier(.2,1.6,.4,1) both,vicLate 1.6s 1s ease-in-out infinite}
+@keyframes vicEntra{from{transform:scale(0) rotate(-30deg);opacity:0}}
+@keyframes vicLate{50%{transform:scale(1.08)}}
+.vic-titulo{font-size:clamp(2rem,7vw,4rem);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 4px 0 var(--rojo),0 0 30px var(--acento);animation:vicSube .7s .6s both}
+@keyframes vicSube{from{transform:translateY(30px);opacity:0}}
+.vic-quien{margin:0;font-size:1.5rem;font-weight:800;color:#fff;animation:vicSube .6s .9s both}
+.vic-puntos{margin:0;color:#fff;opacity:.85;font-size:1.1rem;animation:vicSube .6s 1.1s both}
+.vic-caja button{min-width:220px;font-size:1rem;padding:10px 18px;animation:vicSube .6s 1.3s both}
+.vic-caja button.sec{color:#fff}
+.credito{display:none;font-size:.7rem;opacity:.7;margin:0}
+.musica{border:1px solid var(--linea);border-radius:12px;padding:10px;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+.musica summary{font-weight:700;font-size:.85rem;cursor:pointer}
+.musica .etq{text-align:left;margin:0}
+.musica input[type=search]{width:100%;border:0;border-radius:8px;padding:8px;background:var(--carta);color:var(--negro)}
+#musRadio{display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+[data-tema=quito] .credito{display:block}
+select{background:var(--carta);color:var(--negro);border:0;border-radius:8px;padding:8px}
+.banderines,.viva{display:none}
+[data-tema=quito] .banderines{display:block;width:100%;max-width:1240px;height:26px;background:repeating-linear-gradient(90deg,#d6232a 0 30px,#1d4fa3 30px 60px,#fff 60px 90px);-webkit-mask:conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 0 0/30px 100%;mask:conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 0 0/30px 100%}
+[data-tema=quito] .viva{display:block;margin:-6px 0 -4px;font-weight:800;color:var(--acento);letter-spacing:.06em;text-shadow:0 2px 0 var(--rojo)}
+.juego{display:flex;gap:20px;width:100%;max-width:1240px;align-items:flex-start}
+.lateral{flex:0 0 250px;display:flex;flex-direction:column;gap:10px;background:var(--panel);padding:14px;border-radius:16px;position:sticky;top:12px;backdrop-filter:blur(4px)}
+.lateral label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;font-weight:600}
+.lateral .ayuda{text-align:left;margin:0}
+.tablero{flex:1;min-width:0}
+.marcador{display:flex;gap:10px}
+.marcador .pts{flex:1;min-width:0}
+.pts{background:var(--panel);padding:6px 14px;border-radius:10px;text-align:center;min-width:80px;backdrop-filter:blur(4px)}
+.pts b{font-size:1.7rem;display:block}
+.fichas{display:flex;justify-content:center;align-items:flex-end;gap:3px;min-height:34px;flex-wrap:wrap;margin:2px 0}
+.perro{width:22px;height:31px;background:var(--dorso);border:2px solid #fff;border-radius:3px;margin-right:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.tanto{width:5px;height:30px;border-radius:3px 3px 2px 2px;background:linear-gradient(#c62828 0 7px,#8e1b1b 7px 8px,#ecd09b 8px,#d9b77a);box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.fichas .nuevo{animation:ficha .45s ease-out}
+@keyframes ficha{from{transform:translateY(-14px) scale(1.4);opacity:0}}
+.fichas .junta{animation:junta .9s ease-in forwards}
+@keyframes junta{60%{transform:none}to{transform:translateX(calc(var(--i,0) * -6px)) scaleY(.4);opacity:0}}
+.pts small{opacity:.8}
+button{background:var(--acento);color:var(--negro);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.fila{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:110px;align-items:center}
+/* Mesa cuadrada con un jugador por lado: arriba (pareja o PC), derecha Rival 1, izquierda Rival 2, abajo tú. */
+.tablero{display:grid;width:100%;gap:8px;align-items:center;justify-items:center;grid-template-columns:auto auto auto;justify-content:center;grid-template-areas:". arriba ." "izq mesa der" "abajo abajo abajo"}
+.lado.arriba{grid-area:arriba}.lado.izq{grid-area:izq}.lado.der{grid-area:der}
+.abajo{grid-area:abajo;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.grupo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:12px;transition:background .2s}
+.grupo.activo{background:var(--panel);outline:2px solid var(--acento)}
+.grupo .cartas{display:flex}
+.grupo .carta.dorso{font-size:12px}
+.grupo .carta.dorso+.carta.dorso{margin-left:-1.6em}
+.izq .cartas,.der .cartas{flex-direction:column}
+.izq .carta.dorso+.carta.dorso,.der .carta.dorso+.carta.dorso{margin-left:0;margin-top:-4.6em}
+.lado .etq{max-width:6em}
+.zona{grid-area:mesa;position:relative;width:min(calc(100vw - 32px - 290px - var(--lados,0px)),max(260px,calc(100vh - 400px)),640px);aspect-ratio:1;perspective:900px}
+.zona{padding:14px;border-radius:30px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.08) 3px 7px,transparent 7px 13px),linear-gradient(145deg,var(--madera-claro),var(--madera) 40%,var(--madera-oscuro));box-shadow:inset 0 2px 1px rgba(255,255,255,.25),inset 0 -3px 2px rgba(0,0,0,.4),0 4px 6px rgba(0,0,0,.3),0 18px 40px rgba(0,0,0,.5)}
+.mesa{width:100%;height:100%;align-content:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),var(--fieltro);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 6px 30px rgba(0,0,0,.55)}
+.zona{container-type:inline-size}
+.mesa .carta{font-size:clamp(11px,3.2cqw,17px)} /* las cartas de la mesa crecen con la mesa */
+.arriba .grupo{flex-direction:row;gap:10px}
+/* Naipe como el que se usa en Ecuador: índices en dos esquinas, pintas ordenadas y figuras con marco. */
+.carta{font-size:19px;width:4.5em;height:6.3em;border-radius:var(--radio);background:var(--carta);color:var(--negro);box-shadow:var(--sombra);position:relative;user-select:none;transition:transform .15s;flex:none}
+.carta.roja{color:var(--rojo)}
+.cara{position:absolute;inset:0;width:100%;height:100%}
+.cara .num{font:700 19px system-ui,sans-serif;fill:currentColor}
+.cara .fig{font:700 24px Georgia,serif;fill:currentColor}
+.carta.dorso{background:var(--dorso);border:3px solid var(--carta);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),var(--sombra)}
+.mia{cursor:pointer}
+.mia:hover,.mia:focus-visible{transform:translateY(-8px);outline:3px solid var(--acento)}
+.espera .mia{cursor:default;opacity:.6;transform:none}
+#mano{gap:0;padding-top:12px}
+#mano .carta+.carta{margin-left:-14px}
+#mano .mia{transform-origin:50% 130%;transform:translateY(var(--y,0)) rotate(var(--rot,0))}
+#mano .mia:hover,#mano .mia:focus-visible{transform:translateY(calc(var(--y,0px) - 18px)) rotate(var(--rot,0));z-index:1}
+#mano.espera .mia{transform:translateY(var(--y,0)) rotate(var(--rot,0))}
+.carta.ultima{outline:3px solid var(--acento)}
+.lanzada{animation:lanzar .45s ease-out;outline:3px solid var(--acento)}
+@keyframes lanzar{from{transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(-8deg);opacity:0}}
+.giro{animation:giro 1.1s cubic-bezier(.15,.7,.3,1) backwards;outline:3px solid var(--acento);box-shadow:0 0 24px var(--acento)}
+@keyframes giro{0%{transform:translate(var(--dx),var(--dy)) scale(1.6) rotateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(0) scale(1) rotateY(1080deg)}}
+.tomada,.previa{outline:3px solid var(--acento);box-shadow:0 0 16px var(--acento)}
+.forma{margin:4px;padding:6px 12px}
+.conteo{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
+.ct-caja{background:var(--panel-solido,#14213d);color:#fff;border:2px solid var(--acento);border-radius:18px;padding:20px 24px;max-width:560px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ct-caja h3{margin:0;font-size:1.2rem;color:var(--acento)}
+.ct-pilas{display:flex;align-items:center;justify-content:center;gap:110px;min-height:100px}
+.ct-pila{position:relative;width:58px;height:82px}
+.ct-pila .carta{position:absolute;left:0;top:0;font-size:13px}
+.ct-contadas .carta{animation:contar .32s ease-out}
+@keyframes contar{from{transform:translateX(-168px) rotate(-20deg)}}
+.ct-num{display:flex;align-items:baseline;gap:18px;justify-content:center;font-weight:900;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;min-height:1em}
+#ctExtra{color:var(--acento)}
+.ct-rima{margin:0;font-size:1rem;line-height:1.6}
+.ct-rima span{opacity:.3;transition:opacity .2s}
+.ct-rima span.dicho{opacity:1;color:var(--acento)}
+.ct-res{margin:0;font-weight:800;font-size:1.15rem;min-height:1.4em}
+#mano .carta.eligiendo{transform:translateY(calc(var(--y,0px) - 22px)) rotate(var(--rot,0));outline:3px solid var(--acento);z-index:1}
+.tomada{transform:translateY(-6px)}
+.carta.sale{animation:none;transition:transform .45s,opacity .45s;opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6)}
+.tag{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--acento);color:var(--negro);font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.sello{position:absolute;left:50%;top:50%;z-index:3;font-size:clamp(2rem,9vw,4rem);font-weight:900;color:var(--acento);-webkit-text-stroke:2px var(--negro);text-shadow:0 4px 0 var(--rojo),0 0 30px var(--acento);pointer-events:none;opacity:0;white-space:nowrap;transform:translate(-50%,-50%) rotate(-10deg)}
+.sello.ver{animation:sello 1.7s var(--retraso,0s) both}
+@keyframes sello{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(3)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(.9)}26%{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(1.1)}}
+.dice{position:absolute;z-index:2;max-width:70%;background:var(--carta);color:var(--negro);font-weight:700;padding:.45em .9em;border-radius:14px;box-shadow:var(--sombra);pointer-events:none;opacity:0}
+.dice b{display:block;font-size:.7em;opacity:.6;font-weight:600}
+.dice.arriba,.dice.abajo{left:0;right:0;margin:auto;width:max-content}
+.dice.arriba{top:10px}
+.dice.abajo{bottom:10px}
+.dice.izq,.dice.der{top:0;bottom:0;margin:auto 0;height:max-content}
+.dice.izq{left:10px}
+.dice.der{right:10px}
+.dice.ver{animation:dice 2.6s both}
+@keyframes dice{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.05)}15%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+dialog{background:var(--carta);color:var(--negro);border:0;border-radius:16px;padding:0;width:min(680px,calc(100% - 32px));max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
+dialog h2,dialog p{margin:0}
+dialog p{font-size:.9rem;opacity:.8}
+dialog select{border:1px solid rgba(0,0,0,.25)}
+.cfg-grupo{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:0 12px;margin-bottom:8px}
+.cfg-grupo summary{cursor:pointer;font-weight:700;padding:10px 0;list-style-position:inside}
+.cfg-grupo[open] summary{border-bottom:1px solid rgba(0,0,0,.1);margin-bottom:4px}
+.cfg-fila{border-bottom:1px solid rgba(0,0,0,.07)}
+.cfg-cabeza{display:flex;align-items:center;gap:8px;padding:4px 0}
+.cfg-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;text-align:left;font:inherit;font-size:.92rem;padding:6px 2px;cursor:pointer}
+.cfg-abrir::before{content:'';flex:none;width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;transition:transform .15s;transform-origin:25% 50%}
+.cfg-fila.abierta .cfg-abrir::before{transform:rotate(90deg)}
+.cfg-nombre{font-weight:600}
+.cfg-resumen{flex:0 1 45%;min-width:0;font-size:.82rem;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.cfg-mas,.cfg-menos{flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;font-weight:700}
+.cfg-menos{background:transparent;border:1px solid rgba(0,0,0,.25);color:#b3261e}
+.cfg-lista{display:flex;flex-direction:column;gap:6px;padding:2px 0 10px 22px}
+.cfg-frase{display:flex;gap:8px;align-items:center}
+.cfg-frase input{flex:1;min-width:0;font:inherit;font-size:.92rem;border:1px solid rgba(0,0,0,.22);border-radius:6px;padding:6px 8px;background:#fff;color:#111}
+.cfg-frase input:focus{outline:2px solid var(--acento);border-color:transparent}
+.cfg-naipe{display:inline-grid;place-items:center;width:22px;height:30px;border:1px solid rgba(0,0,0,.3);border-radius:4px;background:#fff;font-family:Georgia,serif}
+@media (max-width:520px){.cfg-resumen{display:none}}
+.cfg-botones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-20px;background:var(--carta);padding:8px 0}
+button.sec{background:transparent;border:1px solid currentColor;color:inherit}
+#msg{min-height:1.4em;font-size:.95rem;max-width:720px;font-weight:600;color:var(--acento);text-align:center}
+#log{width:100%;font-size:.85rem;white-space:pre-line;max-height:220px;overflow:auto;background:rgba(0,0,0,.2);border-radius:10px;padding:8px 10px;line-height:1.5}
+.etq{font-size:.8rem;opacity:.75;text-align:center}
+@media (max-width:760px){.juego{flex-direction:column;align-items:stretch}.lateral{position:static;flex:none;display:grid;grid-template-columns:1fr 1fr}.lateral .marcador,.lateral #mazo,.lateral .musica{grid-column:1/-1}.lateral .ayuda{display:none}.lateral #verMov,.lateral #log{grid-column:1/-1}.zona{width:min(calc(100vw - 32px - var(--lados,0px)),64vh,640px)}}
+@media (max-width:420px){.carta{font-size:13px}.zona{padding:7px}.mesa{padding:8px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.sello.ver,.dice.ver{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-figura" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf0c2"/><stop offset=".55" stop-color="#f5c96a"/><stop offset="1" stop-color="#e3a03c"/></linearGradient>
+    <symbol id="p-corazon" viewBox="0 0 100 100"><path fill="currentColor" d="M50 92C22 70 4 52 8 30 12 10 38 6 50 26 62 6 88 10 92 30 96 52 78 70 50 92Z"/></symbol>
+    <symbol id="p-diamante" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4 86 50 50 96 14 50Z"/></symbol>
+    <symbol id="p-pica" viewBox="0 0 100 100"><path fill="currentColor" d="M50 4C38 24 8 40 10 62c2 18 26 22 37 8-1 10-5 18-12 26h30c-7-8-11-16-12-26 11 14 35 10 37-8 2-22-28-38-40-58Z"/></symbol>
+    <symbol id="p-trebol" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="50" cy="27" r="19"/><circle cx="27" cy="58" r="19"/><circle cx="73" cy="58" r="19"/><circle cx="50" cy="52" r="12"/><path d="M46 55c0 16-4 30-12 41h32c-8-11-12-25-12-41Z"/></g></symbol>
+  </defs>
+</svg>
+<canvas id="fuegos" aria-hidden="true"></canvas>
+<div class="banderines"></div>
+<div class="viva">¡VIVA QUITO! · FIESTAS DE QUITO</div>
+<div class="juego">
+<aside class="lateral">
+  <div class="marcador">
+    <div class="pts"><small id="n0">Tú</small><b id="p0">0</b><div class="fichas" id="f0" aria-hidden="true"></div><small id="c0"></small></div>
+    <div class="pts"><small id="n1">PC</small><b id="p1">0</b><div class="fichas" id="f1" aria-hidden="true"></div><small id="c1"></small></div>
+  </div>
+  <span id="mazo" class="etq"></span>
+  <label>Tema
+    <select id="tema">
+      <option value="normal">Normal</option>
+      <option value="moderno">Moderno</option>
+      <option value="quito">Fiestas de Quito</option>
+    </select>
+  </label>
+  <label>Modo
+    <select id="modo" title="Clásico: ronda 4, en 38 no cuenta el cartón · Todo 2: ronda 2, desde 30 no cuenta el cartón">
+      <option value="clasico">Clásico</option>
+      <option value="todo2">Todo 2</option>
+    </select>
+  </label>
+  <label>Jugadores
+    <select id="jugadores">
+      <option value="2">2 jugadores</option>
+      <option value="4">4 jugadores (parejas)</option>
+    </select>
+  </label>
+  <label>Dificultad
+    <select id="nivel" title="Cómo juega la computadora">
+      <option value="facil">Guambra coco (fácil)</option>
+      <option value="medio">Si estudias, veee (medio)</option>
+      <option value="dificil">Viejo sabido (difícil)</option>
+    </select>
+  </label>
+  <button id="nueva">Nueva partida</button>
+  <button id="sonido" class="sec" aria-pressed="true">Sonido: sí</button>
+  <button id="abrirConfig" class="sec">Configuración</button>
+  <details class="musica" id="musicaPanel" open>
+    <summary>Música de fondo</summary>
+    <button id="musBoton" class="sec" aria-pressed="false">Poner música</button>
+    <label>Volumen <input id="musVol" type="range" min="0" max="1" step="0.05"></label>
+    <label id="musFuenteEt">Fuente
+      <select id="musFuente">
+        <option value="mix">Mix Fiestas de Quito</option>
+        <option value="radio">Radio en línea</option>
+      </select>
+    </label>
+    <p id="musLocal" class="etq">Mix Fiestas de Quito: El Chulla Quiteño, El Canelazo, Chimbacalle</p>
+    <div id="musRadio">
+      <label>Emisora <select id="radioSel"></select></label>
+      <input id="radioBuscar" type="search" placeholder="Buscar otra emisora…" aria-label="Buscar emisora por nombre">
+    </div>
+    <p id="musEstado" class="etq" aria-live="polite"></p>
+  </details>
+  <p class="etq ayuda">Pasa el mouse sobre una carta de tu mano para ver qué levanta. La carta resaltada en la mesa es la última del rival (caída).</p>
+  <button id="verMov" class="sec" aria-expanded="false" aria-controls="log">Ver movimientos</button>
+  <div id="log" hidden></div>
+  <p class="credito">Foto: Plaza de San Francisco, Quito. Agencia de Noticias ANDES, CC BY-SA 2.0, Wikimedia Commons.</p>
+</aside>
+<main class="tablero" id="tablero">
+  <div id="lado-arriba" class="lado arriba"></div>
+  <div id="lado-izq" class="lado izq"></div>
+  <div class="zona">
+    <div id="mesa" class="fila mesa"></div>
+    <div id="dice" class="dice" aria-live="polite"></div>
+    <div id="sello" class="sello" aria-hidden="true"></div>
+  </div>
+  <div id="victoria" class="victoria" role="dialog" aria-modal="true" aria-labelledby="vicTitulo" hidden>
+    <div class="vic-caja">
+      <div class="vic-num" aria-hidden="true">40</div>
+      <div id="vicTitulo" class="vic-titulo">¡CUARENTA!</div>
+      <p id="vicQuien" class="vic-quien"></p>
+      <p id="vicPuntos" class="vic-puntos"></p>
+      <button id="vicOtra">Jugar otra vez</button>
+      <button id="vicCerrar" class="sec">Ver la mesa</button>
+    </div>
+  </div>
+  <div id="conteo" class="conteo" role="status" hidden>
+    <div class="ct-caja">
+      <h3 id="ctTitulo"></h3>
+      <div class="ct-num"><span id="ctN">0</span><span id="ctExtra"></span></div>
+      <div class="ct-pilas">
+        <div id="ctMazo" class="ct-pila"></div>
+        <div id="ctContadas" class="ct-pila ct-contadas"></div>
+      </div>
+      <p id="ctRima" class="ct-rima"></p>
+      <p id="ctResultado" class="ct-res"></p>
+    </div>
+  </div>
+  <div id="lado-der" class="lado der"></div>
+  <div class="abajo">
+    <div id="msg" aria-live="polite"></div>
+    <div id="mano" class="fila"></div>
+  </div>
+</main>
+</div>
+<dialog id="config" aria-labelledby="cfgTitulo">
+  <form method="dialog">
+    <h2 id="cfgTitulo">Configuración</h2>
+    <p>Cada frase sale en el globo del jugador cuando pasa ese momento. Toca un momento para ver sus frases, <b>+</b> para agregar una y <b>−</b> para quitarla. Si hay varias se elige una al azar; si no hay ninguna, en ese momento no sale nada.</p>
+    <div id="cfgFrases"></div>
+    <div class="cfg-botones">
+      <button type="button" class="sec" id="cfgRestaurar">Restaurar originales</button>
+      <button class="sec" value="cancel">Cancelar</button>
+      <button type="button" id="cfgGuardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<script src="juego.js?v=20261212b"></script>
+<script>
+let st, timer = null, ocupado = false, ultimoMsg = '';
+const $ = id => document.getElementById(id);
+const nom = c => nombre(c.v) + c.p;
+
+// Frases de mesa quiteña. El usuario las cambia en Configuración (se guardan en localStorage).
+// Cada momento del juego tiene su frase quiteña (las dio el usuario). Se editan en Configuración.
+const NOMBRES_FRASES = {
+  caida: 'Caída (al del turno anterior)', caidaQ: 'Caída con una Q', caidaSeguida: 'Tu equipo cae 2 o más veces seguidas',
+  caidaLimpia: 'Caída y limpia', limpia: 'Limpia', marido: 'Limpia justo después de que le cayeron a tu compañero',
+  levanta: 'Levanta cartas (suma, igual o escalera)', bota: 'Bota esperando que no le caigan',
+  jovencita: 'Alguien bota una carta baja (2 o 3)', as: 'Bota un As', antigua: 'Bota una K después de un As',
+  cuatrero: 'Alguien bota un 4', repite: 'Bota la misma carta que le cayeron al compañero',
+  noHay: 'Bota la última carta de ese número', panAgua: 'Su equipo pasa 2 o más rondas sin levantar',
+  conEsta: 'Sabe que va a caer', apura: 'Te demoras en lanzar', fotocopia: 'Al empezar la partida (segundo en turno)',
+  botica: 'Le tocaron 5 cartas todas distintas', ronda: 'Ronda (3 iguales)', cuentaCarton: 'Se acabó el mazo',
+  gana: 'Gana con caída o con 4 iguales', zapateros: 'Gana y el rival no llegó ni a 10',
+  // Frase propia al botar cada carta (el naipe no tiene 8, 9 ni 10): vienen vacías para que el usuario las llene.
+  carta1: 'As', carta2: '2', carta3: '3', carta4: '4', carta5: '5', carta6: '6', carta7: '7', carta8: 'J', carta9: 'Q', carta10: 'K'
+};
+// Grupos del panel de Configuración.
+const GRUPOS_FRASES = [
+  ['Caídas y limpias', ['caida', 'caidaQ', 'caidaSeguida', 'caidaLimpia', 'limpia', 'marido', 'levanta']],
+  ['Al botar una carta', ['bota', 'jovencita', 'as', 'antigua', 'cuatrero', 'repite', 'noHay', 'conEsta']],
+  ['Durante la partida', ['fotocopia', 'botica', 'ronda', 'apura', 'panAgua', 'cuentaCarton']],
+  ['Al ganar', ['gana', 'zapateros']],
+  ['Frase para cada carta', ['carta1', 'carta2', 'carta3', 'carta4', 'carta5', 'carta6', 'carta7', 'carta8', 'carta9', 'carta10']]
+];
+const FRASES_BASE = {
+  caida: ['¡Dos por shunsho!', '¡Dos juecito!'],
+  caidaQ: ['¡Culo que me lanzas, culo que te doy!'],
+  caidaSeguida: ['¡Dos más juecito!'],
+  caidaLimpia: ['¡Dos juecito!', '¡Dos por shunsho!'],
+  limpia: ['¡Dos juecito!'],
+  marido: ['¡Marido tiene!'],
+  levanta: ['¡Compañero hay!'],
+  bota: ['Salta coneja llucha'],
+  jovencita: ['Una jovencita, como tu ñaña'],
+  as: ['As que no me caerás, y si me caerás te cagarás'],
+  antigua: ['¡A la antigua!'],
+  cuatrero: ['Cuatrero has de ser'],
+  repite: ['El que no sabe, repite'],
+  noHay: ['De estas ya no hay'],
+  panAgua: ['Me tienes a pan y agua'],
+  conEsta: ['Con esta te caigo'],
+  apura: ['¡Dale loco!', 'Muy hablado'],
+  fotocopia: ['Aguanta, saco la fotocopia ahí'],
+  botica: ['Chuta, como en botica'],
+  ronda: ['¡Dos por guapo!'],
+  cuentaCarton: ['¡Cuenta cartón!'],
+  gana: ['¡Cuarentaaa!'],
+  zapateros: ['¡Zapateros!'],
+  carta1: [], carta2: [], carta3: [], carta4: [], carta5: [], carta6: [], carta7: [], carta8: [], carta9: [], carta10: []
+};
+let FRASES = cargarFrases();
+function cargarFrases() {
+  try { const g = JSON.parse(localStorage.getItem('frases2')); if (g) return { ...FRASES_BASE, ...g }; } catch {}
+  return structuredClone(FRASES_BASE);
+}
+
+// Carta dibujada en SVG (viewBox 100x140) para que todo quede alineado a cualquier tamaño.
+// Pintas como trazos propios: no dependen de la fuente del sistema.
+const PALO_ID = { '♠': 'pica', '♥': 'corazon', '♦': 'diamante', '♣': 'trebol' };
+// Centro (x, y) de cada pinta, A al 7: dos columnas (34 y 66) y tres filas (30, 70, 110).
+const PIPS = {
+  1: [[50, 70]], 2: [[50, 30], [50, 110]], 3: [[50, 30], [50, 70], [50, 110]],
+  4: [[34, 30], [66, 30], [34, 110], [66, 110]], 5: [[34, 30], [66, 30], [50, 70], [34, 110], [66, 110]],
+  6: [[34, 30], [66, 30], [34, 70], [66, 70], [34, 110], [66, 110]],
+  7: [[34, 30], [66, 30], [50, 50], [34, 70], [66, 70], [34, 110], [66, 110]]
+};
+const FIGURAS = {
+  8: '<path d="M3 18c2-8 8-11 14-11s9 4 10 11z" fill="currentColor"/><path d="M17 7c3-6 8-7 11-6-3 2-6 4-8 7z" fill="currentColor" opacity=".7"/>',
+  9: '<path d="M4 18h22l-2-10-5 4-4-8-4 8-5-4z" fill="currentColor"/><circle cx="15" cy="3" r="2.5" fill="currentColor"/>',
+  10: '<path d="M2 18h26l2-14-8 6-7-9-7 9-8-6z" fill="currentColor"/>'
+};
+
+function cartaEl(c, extra = '') {
+  const d = document.createElement('div'), n = nombre(c.v), id = '#p-' + PALO_ID[c.p];
+  d.className = 'carta ' + extra + (c.p === '♥' || c.p === '♦' ? ' roja' : '');
+  // Las pintas de la mitad de abajo van de cabeza, como en el naipe.
+  const pinta = (x, y, t, girar = y > 70) => `<use href="${id}" x="${x - t / 2}" y="${y - t / 2}" width="${t}" height="${t}"${girar ? ` transform="rotate(180 ${x} ${y})"` : ''}/>`;
+  const esquina = `<text x="10" y="20" text-anchor="middle" class="num">${n}</text>${pinta(10, 30, 11, false)}`;
+  const cuerpo = c.v === 1 ? pinta(50, 70, 46)
+    : c.v <= 7 ? PIPS[c.v].map(([x, y]) => pinta(x, y, 18)).join('')
+    : `<rect x="23" y="18" width="54" height="104" rx="5" fill="url(#g-figura)" stroke="currentColor" stroke-width="1.5"/>`
+      + `<svg x="32" y="32" width="36" height="24" viewBox="0 0 30 20">${FIGURAS[c.v]}</svg>`
+      + `<text x="50" y="86" text-anchor="middle" class="fig">${n}</text>${pinta(50, 104, 16, false)}`;
+  d.innerHTML = `<svg class="cara" viewBox="0 0 100 140" aria-hidden="true">${esquina}<g transform="rotate(180 50 70)">${esquina}</g>${cuerpo}</svg>`;
+  d.setAttribute('aria-label', n + ' ' + c.p);
+  return d;
+}
+
+function pintarMesa(cartas, clases = new Map(), tags = new Map()) {
+  $('mesa').replaceChildren(...cartas.map(c => {
+    const d = cartaEl(c, clases.get(c) || (st.ultima && st.ultima.carta === c && st.ultima.j % 2 === 1 ? 'ultima' : ''));
+    if (tags.has(c)) d.insertAdjacentHTML('beforeend', `<span class="tag">${tags.get(c)}</span>`);
+    return d;
+  }));
+}
+
+// Texto tipo "2 + 5 = 7 · lleva J por escalera" y una etiqueta por carta levantada.
+function explicar(carta, t, ult) {
+  const tags = new Map();
+  if (!t.length) return { texto: `${nom(carta)} no levanta nada, se queda en la mesa`, tags };
+  const base = t[0].v === carta.v ? 1 : 2, esc = t.slice(base), partes = [];
+  partes.push(base === 1 ? `${nombre(carta.v)} = ${nombre(t[0].v)}` : `${nombre(t[0].v)} + ${nombre(t[1].v)} = ${nombre(carta.v)}`);
+  t.slice(0, base).forEach(c => tags.set(c, base === 1 ? 'igual' : 'suma'));
+  esc.forEach(c => tags.set(c, 'escalera'));
+  if (esc.length) partes.push(`lleva ${esc.map(c => nombre(c.v)).join(', ')} por escalera`);
+  if (ult && ult.v === carta.v && t.includes(ult)) { tags.set(ult, 'caída'); partes.push('¡Caída! +2'); }
+  return { texto: partes.join(' · '), tags, escalera: esc.length > 0 };
+}
+
+// Efectos con Web Audio (sin archivos) y frases en voz alta con la voz en español del sistema.
+const audio = (() => {
+  let ctx = null, on = true;
+  try { on = localStorage.getItem('sonido') !== 'no'; } catch {}
+  function ac() {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tono(f, dur, tipo, vol, inicio = 0, hasta = 0) {
+    if (!on) return;
+    const c = ac(), t = c.currentTime + inicio, o = c.createOscillator(), g = c.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t);
+    if (hasta) o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+  }
+  function ruido(dur, vol, inicio = 0, frec = 2000, filtro = 'lowpass') {
+    if (!on) return;
+    const c = ac(), t = c.currentTime + inicio, b = c.createBuffer(1, c.sampleRate * dur | 0, c.sampleRate), d = b.getChannelData(0);
+    for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; f.type = filtro; f.frequency.value = frec;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    s.connect(f).connect(g).connect(c.destination); s.start(t);
+  }
+  // Público de la mesa: palmadas sueltas (ruido filtrado) que se apagan de a poco.
+  function aplausos(inicio = 0, dur = 1.5, gente = 10) {
+    for (let k = 0; k < gente * dur * 4; k++) {
+      const t = Math.random() * dur;
+      ruido(.05, (.1 + Math.random() * .12) * (1 - t / dur), inicio + t, 1200 + Math.random() * 2400, 'bandpass');
+    }
+  }
+  // "¡Uuuh!" de la gente: varias voces graves con vibrato por un filtro de vocal "u" que suben y bajan.
+  function multitud(inicio = 0, dur = 1.5) {
+    if (!on) return;
+    const c = ac(), t = c.currentTime + inicio, f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'bandpass'; f.frequency.value = 550; f.Q.value = 1.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .3);
+    g.gain.setValueAtTime(.35, t + dur * .6); g.gain.linearRampToValueAtTime(0, t + dur);
+    f.connect(g).connect(c.destination);
+    for (let k = 0; k < 9; k++) {
+      const o = c.createOscillator(), lfo = c.createOscillator(), prof = c.createGain(), og = c.createGain(), base = 150 + Math.random() * 160;
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base, t);
+      o.frequency.linearRampToValueAtTime(base * 1.18, t + dur * .45);
+      o.frequency.linearRampToValueAtTime(base * .85, t + dur);
+      lfo.frequency.value = 4 + Math.random() * 3; prof.gain.value = base * .02;
+      og.gain.value = .08;
+      lfo.connect(prof).connect(o.frequency);
+      o.connect(og).connect(f);
+      o.start(t); lfo.start(t); o.stop(t + dur); lfo.stop(t + dur);
+    }
+  }
+  const golpe = inicio => { tono(120, .3, 'sine', .7, inicio, 40); ruido(.12, .5, inicio, 400); }; // manotazo en la mesa
+  return {
+    get on() { return on; },
+    set on(v) { on = v; try { localStorage.setItem('sonido', v ? 'si' : 'no'); } catch {} },
+    carta: () => ruido(.15, .35, 0, 3500),
+    caida() { tono(1200, 1, 'sawtooth', .05, 0, 180); golpe(1.05); tono(523, .15, 'square', .1, 1.1); tono(784, .35, 'square', .1, 1.25); multitud(1.1, 1.6); aplausos(1.3, 1.5); },
+    limpia(inicio = .3) { [523, 659, 784, 1047].forEach((f, k) => tono(f, .2, 'triangle', .18, inicio + k * .09)); aplausos(inicio, 1.4, 8); },
+    ronda: () => multitud(0, 1.4),
+    gana() { aplausos(0, 3.5, 14); multitud(0, 2.5); },
+    cohetes: () => { for (let k = 0; k < 4; k++) { ruido(.5, .25, k * .25, 300); ruido(.08, .4, k * .25 + .45, 5000); } },
+  };
+})();
+
+function decir(j, tipo) {
+  if (!tipo) return; // jugada sin frase
+  const lista = FRASES[tipo] || [], d = $('dice'), frase = lista[Math.random() * lista.length | 0];
+  if (!frase) return; // el usuario dejó ese momento sin frases
+  if (tipo === 'gana' || tipo === 'zapateros') audio.gana();
+  else if (tipo === 'ronda') audio.ronda();
+  mostrarDicho(j, frase);
+}
+
+// Globo con lo que dice el jugador, en su lado de la mesa (sin voz: solo texto).
+function mostrarDicho(j, texto) {
+  const d = $('dice');
+  d.replaceChildren(Object.assign(document.createElement('b'), { textContent: st.nombres[j] }), texto);
+  d.style.animationDuration = Math.max(2.6, texto.length / 14) + 's'; // los textos largos (la rima) se quedan más
+  d.className = 'dice ' + lado(j);
+  void d.offsetWidth; // reinicia la animación
+  d.classList.add('ver');
+}
+
+function sello(texto, retraso) {
+  const s = $('sello');
+  s.textContent = texto; s.className = 'sello';
+  s.style.setProperty('--retraso', retraso + 's');
+  void s.offsetWidth;
+  s.classList.add('ver');
+}
+
+let eligiendo = null; // carta de tu mano mientras eliges cómo levantar
+
+function previa(i) {
+  if (ocupado || eligiendo !== null || st.turno !== 0 || st.fin !== null) return;
+  const carta = st.manos[0][i], ult = ultimaRival(st, 0), ops = opciones(carta, st.mesa, ult);
+  const t = ops[0] || [], e = explicar(carta, t, ult);
+  pintarMesa(st.mesa, new Map(t.map(c => [c, 'previa'])), e.tags);
+  $('msg').textContent = 'Si lanzas ' + (t.length ? `${nom(carta)}: ${e.texto}` : e.texto) + (t.length && t.length === st.mesa.length ? ' · ¡Limpia! +2' : '')
+    + (ops.length > 1 ? ` · hay ${ops.length} formas de levantar, al lanzarla eliges` : '');
+}
+
+function quitarPrevia() { if (!ocupado && eligiendo === null) { pintarMesa(st.mesa); $('msg').textContent = ultimoMsg; } }
+
+// Cuando la carta puede levantar de varias formas (igual valor o sumas distintas), el jugador elige cuál.
+function elegirForma(i, ops) {
+  const carta = st.manos[0][i], ult = ultimaRival(st, 0);
+  eligiendo = i;
+  render();
+  const marcar = t => pintarMesa(st.mesa, new Map(t.map(c => [c, 'previa'])), explicar(carta, t, ult).tags);
+  const botones = ops.map(t => {
+    const b = document.createElement('button');
+    b.className = 'forma';
+    b.textContent = explicar(carta, t, ult).texto + (t.length === st.mesa.length ? ' · ¡Limpia!' : '');
+    b.onmouseenter = b.onfocus = () => marcar(t);
+    b.onclick = () => { eligiendo = null; hacer(0, i, t); };
+    return b;
+  });
+  const cancelar = Object.assign(document.createElement('button'), { className: 'forma sec', textContent: 'Cancelar' });
+  cancelar.onclick = () => { eligiendo = null; render(); $('msg').textContent = ultimoMsg; };
+  $('msg').replaceChildren(Object.assign(document.createElement('span'), { textContent: `¿Cómo levantas con ${nom(carta)}? ` }), ...botones, cancelar);
+  marcar(ops[0]);
+  botones[0].focus();
+}
+
+// Marcador como en la mesa: cada tanto (fósforo) vale 2; al juntar 5 fósforos se cambian por un perro
+// (carta boca abajo) que vale 10. Al llegar el quinto se ven los 5 un momento y luego se vuelven carta.
+const mostrados = [0, 0];
+function fichas(j) {
+  const pts = st.pts[j];
+  if (pts === mostrados[j]) return;
+  const antes = mostrados[j] ?? 0; // null = partida nueva
+  mostrados[j] = pts;
+  const dibujar = (perros, tantos, nuevos, junta) => {
+    const f = $('f' + j);
+    f.replaceChildren(...[...Array(perros)].map((_, k) => Object.assign(document.createElement('i'), { className: 'perro' + (k >= perros - nuevos.perros ? ' nuevo' : '') })),
+      ...[...Array(tantos)].map((_, k) => Object.assign(document.createElement('i'), { className: 'tanto' + (junta ? ' junta' : k >= tantos - nuevos.tantos ? ' nuevo' : '') })));
+    f.parentElement.title = `${pts} puntos: ${Math.floor(pts / 10)} perro(s) de 10 y ${pts % 10 / 2} tanto(s) de 2`;
+  };
+  const perros = Math.floor(pts / 10), tantos = pts % 10 / 2, perrosAntes = Math.floor(antes / 10);
+  if (perros > perrosAntes && pts > antes) {
+    dibujar(perrosAntes, 5, { perros: 0, tantos: 0 }, true); // los 5 fósforos se juntan…
+    setTimeout(() => { if (mostrados[j] === pts) dibujar(perros, tantos, { perros: perros - perrosAntes, tantos }, false); }, 900); // …y se cambian por una carta
+  } else dibujar(perros, tantos, { perros: 0, tantos: Math.max(0, tantos - antes % 10 / 2) }, false);
+}
+
+// Lado de la mesa de cada jugador; el turno va abajo → derecha → arriba → izquierda.
+const lado = j => j === 0 ? 'abajo' : st.n === 2 ? 'arriba' : ['', 'der', 'arriba', 'izq'][j];
+
+function render() {
+  for (const j of [0, 1]) {
+    $('p' + j).textContent = st.pts[j]; $('c' + j).textContent = 'cartón ' + st.carton[j];
+    fichas(j);
+  }
+  $('mazo').textContent = 'Mazo: ' + st.mazo.length;
+  $('n0').textContent = st.equipos[0]; $('n1').textContent = st.equipos[1];
+  // Cada jugador de la computadora en su lado de la mesa; se resalta a quien le toca.
+  $('tablero').style.setProperty('--lados', st.n === 4 ? '160px' : '0px');
+  for (const l of ['arriba', 'izq', 'der']) $('lado-' + l).replaceChildren();
+  st.manos.forEach((m, j) => {
+    if (!j) return;
+    const g = document.createElement('div'), cartas = document.createElement('div');
+    g.className = 'grupo' + (st.turno === j && st.fin === null ? ' activo' : '');
+    g.append(Object.assign(document.createElement('span'), { className: 'etq', textContent: st.nombres[j] + (st.n === 4 && j === 2 ? ' (tu pareja)' : '') }), cartas);
+    cartas.className = 'cartas';
+    cartas.replaceChildren(...m.map(() => { const d = document.createElement('div'); d.className = 'carta dorso'; return d; }));
+    $('lado-' + lado(j)).append(g);
+  });
+  pintarMesa(st.mesa);
+  $('mano').className = 'fila' + (st.turno === 0 && st.fin === null && !ocupado ? '' : ' espera');
+  $('mano').replaceChildren(...st.manos[0].map((c, i) => {
+    const d = cartaEl(c, 'mia' + (eligiendo === i ? ' eligiendo' : '')), medio = (st.manos[0].length - 1) / 2;
+    d.style.setProperty('--rot', (i - medio) * 5 + 'deg'); d.style.setProperty('--y', (i - medio) ** 2 * 3 + 'px');
+    d.tabIndex = 0; d.setAttribute('role', 'button');
+    d.onclick = () => miJugada(i);
+    d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); miJugada(i); } };
+    d.onmouseenter = d.onfocus = () => previa(i);
+    d.onmouseleave = d.onblur = quitarPrevia;
+    return d;
+  }));
+  $('log').textContent = st.log.slice(-40).reverse().join('\n'); // lo último arriba
+  if (st.fin !== null) $('msg').textContent = st.fin === 0 ? (st.n === 4 ? '¡Ganaron tú y tu pareja! 🎉' : '¡Ganaste! 🎉') : (st.n === 4 ? 'Ganaron los rivales' : 'Ganó la computadora');
+}
+
+// Lo que recuerda la mesa para elegir la frase justa: la jugada anterior, cartas ya lanzadas en este mazo,
+// caídas seguidas por equipo y turnos de cada jugador sin levantar nada.
+let anterior = null, vistos = {}, racha = { eq: -1, n: 0 }, levantoMano = [false, false], secas = [0, 0], apuro = null;
+
+// Devuelve [quién habla, momento] según lo que pasó en la jugada r (null = esa jugada no lleva frase).
+function momento(j, r, e) {
+  const rival = anterior && anterior.j % 2 !== j % 2;
+  // "Marido tiene": el rival le acaba de caer a tu compañero y tú te llevas la limpia.
+  if (r.limpia && st.n === 4 && anterior && anterior.caida && rival) return [j, 'marido'];
+  if (r.caida) return [j, r.carta.v === 9 ? 'caidaQ' : racha.eq === j % 2 && racha.n >= 2 ? 'caidaSeguida' : r.limpia ? 'caidaLimpia' : 'caida'];
+  if (r.limpia) return [j, 'limpia'];
+  if (r.tomadas.length) return [j, 'levanta'];
+  // A tu compañero le cayeron y tú botas la misma carta.
+  if (st.n === 4 && anterior && anterior.caida && rival && anterior.carta.v === r.carta.v) return [j, 'repite'];
+  if ((FRASES['carta' + r.carta.v] || []).length) return [j, 'carta' + r.carta.v]; // frase propia de esa carta
+  if (r.carta.v === 1) return [j, 'as'];
+  if (r.carta.v === 10 && anterior && anterior.carta.v === 1) return [j, 'antigua'];
+  if (vistos[r.carta.v] === 4) return [j, 'noHay'];
+  const sig = (j + 1) % st.n; // al que bota una carta baja o un 4 le contesta el siguiente
+  if (r.carta.v === 4) return [sig, 'cuatrero'];
+  if (r.carta.v <= 3) return [sig, 'jovencita'];
+  return [j, Math.random() < .4 ? 'bota' : null]; // "Salta coneja llucha" no en cada carta
+}
+
+// "Chuta, como en botica": a veces lo dice quien recibió 5 cartas todas distintas.
+function botica() {
+  const quienes = st.manos.map((m, j) => new Set(m.map(c => c.v)).size === 5 ? j : -1).filter(j => j >= 0);
+  if (quienes.length && Math.random() < .4) decir(quienes[Math.random() * quienes.length | 0], 'botica');
+}
+
+// Conteo del cartón como en la mesa: las cartas pasan una a una a velocidad media mientras se ilumina
+// "Taita y mama se fue a misa…". El número llega hasta 19 y desde la carta 20 aparece al lado otro número
+// que empieza en 6 (20 = 6, 21 = 7…). Si termina en impar se suma uno.
+let conteoId = 0;
+function contarCarton() {
+  const id = ++conteoId, c = st.ultimoCarton, eq = c[0] >= c[1] ? 0 : 1, n = c[eq];
+  const palabras = 'Taita y mama se fue a misa, taita y mama ha de volver, cuando vuelva taita y mama, yo ya cuento'.split(' ');
+  const todas = [...palabras, 'dieciséis,', 'diecisiete,', 'dieciocho,', 'diecinueve'];
+  const dorso = transform => Object.assign(document.createElement('div'), { className: 'carta dorso' }, { style: `transform:${transform}` });
+  $('ctTitulo').textContent = `Cuenta cartón: ${st.equipos[eq]}`;
+  $('ctRima').replaceChildren(...todas.map(w => Object.assign(document.createElement('span'), { textContent: w + ' ' })));
+  $('ctN').textContent = '0'; $('ctExtra').textContent = ''; $('ctResultado').textContent = '';
+  $('ctMazo').replaceChildren(...Array.from({ length: n }, (_, k) => dorso(`translate(${-k * .5}px,${-k * .5}px)`)));
+  $('ctContadas').replaceChildren();
+  $('conteo').hidden = false;
+  return new Promise(fin => {
+    let k = 0;
+    const paso = () => {
+      if (id !== conteoId) return fin(); // empezó otra partida: se corta el conteo
+      if (k === n) return terminar();
+      k++;
+      $('ctMazo').lastElementChild?.remove();
+      $('ctContadas').append(dorso(`translate(${k * .5}px,${-k * .5}px) rotate(${(Math.random() - .5) * 8}deg)`));
+      audio.carta();
+      if (k <= 19) $('ctN').textContent = k; else $('ctExtra').textContent = k - 14;
+      // La rima se reparte en las primeras 15 cartas; luego dieciséis… diecinueve, una por carta.
+      const dichas = k <= 15 ? Math.ceil(k * palabras.length / 15) : palabras.length + Math.min(k, 19) - 15;
+      [...$('ctRima').children].forEach((s, w) => s.classList.toggle('dicho', w < dichas));
+      setTimeout(paso, 380);
+    };
+    const terminar = () => {
+      const cuenta = n - 14;
+      if (n >= 20 && cuenta % 2) $('ctExtra').textContent = `${cuenta} +1`; // impar: se suma uno
+      $('ctResultado').textContent = n < 20 ? `${n} cartas: no llega a 20, sin puntos de cartón`
+        : st.cartonPuntos[eq] ? `¡Cartón de ${puntosCarton(n)} puntos!` : `Está en ${st.pts[eq]}: el cartón no cuenta`;
+      setTimeout(() => { if (id === conteoId) $('conteo').hidden = true; fin(); }, 2400);
+    };
+    setTimeout(paso, 600);
+  });
+}
+
+// Muestra la carta lanzada en la mesa, resalta lo que levanta con su explicación y luego se lleva las cartas.
+// En caída la carta gira un segundo, se para y aparece el sello "¡CAÍDA!".
+function hacer(j, i, eleccion) {
+  ocupado = true; clearTimeout(apuro);
+  const antes = [...st.mesa], rondasAntes = st.rondas.length, ult = ultimaRival(st, j);
+  const ultimaDeMano = st.manos.flat().length === 1, mazosAntes = st.mazosTerminados || 0;
+  const r = jugar(st, j, i, eleccion), e = explicar(r.carta, r.tomadas, ult), toma = r.tomadas.length > 0;
+  vistos[r.carta.v] = (vistos[r.carta.v] || 0) + 1;
+  if (r.caida) racha = racha.eq === j % 2 ? { eq: racha.eq, n: racha.n + 1 } : { eq: j % 2, n: 1 };
+  if (toma) levantoMano[j % 2] = true;
+  if (ultimaDeMano) { // fin de la mano: cuenta las manos seguidas en que cada equipo no levantó nada
+    for (const eq of [0, 1]) secas[eq] = levantoMano[eq] ? 0 : secas[eq] + 1;
+    levantoMano = [false, false];
+  }
+  const [quien, tipo] = momento(j, r, e);
+  anterior = r;
+  ultimoMsg = `${st.nombres[j]} lanza ${nom(r.carta)}` + (toma ? ': ' + e.texto : ', no levanta nada') + (r.limpia ? ' · ¡Limpia! +2' : '');
+  render();
+  const clases = new Map(r.tomadas.map(c => [c, 'tomada']));
+  clases.set(r.carta, r.caida ? 'giro' : 'lanzada');
+  const [dx, dy] = { abajo: [0, 160], arriba: [0, -160], izq: [-160, 0], der: [160, 0] }[lado(j)]; // la carta llega desde su lado
+  $('mesa').style.setProperty('--dx', dx + 'px'); $('mesa').style.setProperty('--dy', dy + 'px');
+  pintarMesa([...antes, r.carta], clases, e.tags);
+  $('msg').textContent = ultimoMsg;
+  audio.carta();
+  if (r.caida) {
+    sello(r.limpia ? '¡CAÍDA Y LIMPIA!' : '¡CAÍDA!', 1.05);
+    audio.caida();
+    if (r.limpia) audio.limpia(1.5);
+    setTimeout(() => { decir(quien, tipo); fuegos.fiesta(); }, 1100); // habla cuando la carta deja de girar
+  } else {
+    if (r.limpia) { sello('¡LIMPIA!', 0.3); audio.limpia(); }
+    decir(quien, tipo);
+  }
+  timer = setTimeout(() => {
+    if (toma) $('mesa').querySelectorAll('.tomada,.lanzada,.giro').forEach(d => d.classList.add('sale'));
+    timer = setTimeout(() => {
+      ocupado = false;
+      render();
+      if ((st.mazosTerminados || 0) > mazosAntes) {
+        // Se acabó el mazo: "¡Cuenta cartón!" y el conteo carta por carta antes de seguir.
+        vistos = {};
+        decir(j, 'cuentaCarton');
+        ocupado = true; render();
+        const id = conteoId;
+        setTimeout(() => { if (conteoId === id) contarCarton().then(() => { if (conteoId !== id + 1) return; ocupado = false; render(); seguir(); }); }, 1200);
+        return;
+      }
+      seguir();
+    }, toma ? 450 : 0);
+  }, r.caida ? 3000 : toma ? 2300 : 900);
+
+  function seguir() {
+      if (st.fin !== null) {
+        // "Cuarentaaa" solo si ganó con caída; "Zapateros" si el rival no llegó ni a 10.
+        const cuatro = st.cuatroIguales !== undefined; // le salieron 4 iguales al repartir: 40 inmediato
+        const tipo = st.pts[1 - st.fin] < 10 ? 'zapateros' : r.caida || cuatro ? 'gana' : null;
+        if (tipo) decir(cuatro ? st.cuatroIguales : st.fin, tipo); else audio.gana();
+        celebrarVictoria();
+      } else if (st.rondas.length > rondasAntes) decir(st.rondas[rondasAntes], 'ronda');
+      else if (ultimaDeMano) {
+        const seco = [0, 1].find(eq => secas[eq] >= 2);
+        if (seco !== undefined) { secas[seco] = 0; decir(seco, 'panAgua'); } else botica();
+      }
+      turnoPC();
+  }
+}
+
+function turnoPC() {
+  if (st.fin === null && st.turno !== 0) {
+    ocupado = true;
+    const j = st.turno, [k, levanta] = decidir(st, j, $('nivel').value), ult = ultimaRival(st, j); // según la dificultad
+    const avisa = ult && st.manos[j][k].v === ult.v && Math.random() < .5; // "Con esta te caigo"
+    if (avisa) decir(j, 'conEsta');
+    timer = setTimeout(() => hacer(j, k, levanta), avisa ? 1800 : 900);
+  } else if (st.fin === null) {
+    // Si te demoras, alguien de la mesa te apura.
+    clearTimeout(apuro);
+    apuro = setTimeout(() => { if (st.turno === 0 && !ocupado && st.fin === null) decir(1 + (Math.random() * (st.n - 1) | 0), 'apura'); }, 12000);
+  }
+  render();
+}
+
+function miJugada(i) {
+  if (ocupado || st.turno !== 0 || st.fin !== null) return;
+  const ops = opciones(st.manos[0][i], st.mesa, ultimaRival(st, 0));
+  if (ops.length > 1) elegirForma(i, ops);
+  else { eligiendo = null; hacer(0, i); }
+}
+
+function nueva() {
+  clearTimeout(timer); clearTimeout(apuro); conteoId++; $('conteo').hidden = true; $('victoria').hidden = true; ocupado = false; eligiendo = null; ultimoMsg = '';
+  anterior = null; vistos = {}; racha = { eq: -1, n: 0 }; levantoMano = [false, false]; secas = [0, 0];
+  $('dice').className = 'dice'; $('sello').className = 'sello';
+  st = nuevaPartida(Math.random, $('modo').value, +$('jugadores').value);
+  mostrados[0] = mostrados[1] = null; // redibuja el marcador desde cero
+  st.log.push(`Modo ${$('modo').selectedOptions[0].text}: ronda ${st.reglas.ronda}, desde ${st.reglas.sinCarton} no cuenta el cartón`);
+  $('msg').textContent = '';
+  if (st.fin !== null) { decir(st.cuatroIguales, 'gana'); celebrarVictoria(); } // le salieron 4 iguales: gana de una
+  else if (st.rondas.length) decir(st.rondas[0], 'ronda');
+  else decir((st.turno + 1) % st.n, 'fotocopia'); // el segundo en turno "saca la fotocopia"
+  turnoPC();
+}
+
+// Pirotecnia del tema Fiestas de Quito: cohetes que suben y estallan detrás de la ciudad.
+const fuegos = (() => {
+  const cv = $('fuegos'), cx = cv.getContext('2d'), parts = [];
+  const COLORES = ['#ffd23f', '#d6232a', '#ffffff', '#4f8cff', '#ff7ad9', '#7dffb0'];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let activo = false, raf = 0, prox = 0, hasta = 0; // hasta: fin de la celebración de 40
+  const tam = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  function estallar(x, y, n = 70) {
+    const col = COLORES[Math.random() * COLORES.length | 0];
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2, v = 1 + Math.random() * 3.5;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, col });
+    }
+  }
+  function paso(t) {
+    cx.globalCompositeOperation = 'destination-out';
+    cx.fillStyle = 'rgba(0,0,0,.18)';
+    cx.fillRect(0, 0, cv.width, cv.height);
+    cx.globalCompositeOperation = 'lighter';
+    const fiesta = t < hasta;
+    if (!activo && !fiesta && !parts.length) { // terminó la celebración fuera del tema de Quito
+      cx.clearRect(0, 0, cv.width, cv.height); raf = 0;
+      document.documentElement.classList.remove('celebrando');
+      return;
+    }
+    if ((activo || fiesta) && t > prox) {
+      const alto = Math.min(innerHeight, 900) / 900; // cohetes más fuertes en la celebración
+      parts.push({ x: innerWidth * (.1 + Math.random() * .8), y: innerHeight, vx: (Math.random() - .5) * 1.5, vy: -(7 + Math.random() * 4) * (fiesta ? 1.25 * Math.sqrt(alto) + .15 : 1), vida: 1, col: '#fff', cohete: true });
+      prox = t + (fiesta ? 120 + Math.random() * 260 : 600 + Math.random() * 1400);
+    }
+    for (let k = parts.length - 1; k >= 0; k--) {
+      const p = parts[k];
+      p.x += p.vx; p.y += p.vy; p.vy += p.cohete ? .12 : .05;
+      if (p.cohete && p.vy >= -1) { parts.splice(k, 1); estallar(p.x, p.y); continue; }
+      if (!p.cohete && (p.vida -= .012) <= 0) { parts.splice(k, 1); continue; }
+      cx.globalAlpha = p.vida; cx.fillStyle = p.col;
+      cx.fillRect(p.x, p.y, 2.2, 2.2);
+    }
+    cx.globalAlpha = 1;
+    raf = requestAnimationFrame(paso);
+  }
+  addEventListener('resize', () => (activo || performance.now() < hasta) && tam());
+  return {
+    poner(on) {
+      activo = on && !quieto.matches;
+      cancelAnimationFrame(raf); raf = 0; parts.length = 0; tam();
+      if (activo || performance.now() < hasta) raf = requestAnimationFrame(paso);
+    },
+    // Celebración de 40: muchos cohetes por unos segundos, en cualquier tema (encima de todo).
+    celebrar(ms = 10000) {
+      if (quieto.matches) return;
+      hasta = performance.now() + ms;
+      document.documentElement.classList.add('celebrando');
+      tam();
+      for (let k = 0; k < 6; k++) estallar(innerWidth * (.15 + .7 * Math.random()), innerHeight * (.15 + .35 * Math.random()), 110);
+      for (let k = 0; k < 3; k++) setTimeout(audio.cohetes, k * 1200);
+      if (!raf) raf = requestAnimationFrame(paso);
+    },
+    fiesta() { if (activo) audio.cohetes(); if (activo) for (let k = 0; k < 4; k++) estallar(innerWidth * (.2 + .6 * Math.random()), innerHeight * (.12 + .3 * Math.random()), 90); }
+  };
+})();
+
+// Música de fondo: el mix local en el tema Fiestas de Quito y radio por internet (radio-browser.info) en los otros.
+const musica = (() => {
+  const a = new Audio(), MIX = 'musica/fiestas-quito.mp3';
+  const cfg = { on: false, vol: .5, radio: '', nombre: '', fuenteQuito: 'mix' };
+  try { Object.assign(cfg, JSON.parse(localStorage.getItem('musica'))); } catch {}
+  const guardar = () => { try { localStorage.setItem('musica', JSON.stringify(cfg)); } catch {} };
+  const quito = () => document.documentElement.dataset.tema === 'quito';
+  // En Fiestas de Quito se elige mix o radio. La versión publicada en internet no trae el mix: ahí solo hay radio.
+  let hayMix = true;
+  const mix = () => quito() && hayMix && cfg.fuenteQuito !== 'radio';
+  const estado = t => { $('musEstado').textContent = t; };
+  const volumen = () => { a.volume = cfg.vol; };
+  a.onwaiting = () => estado('Cargando…');
+  a.onplaying = () => estado('Sonando: ' + (mix() ? 'Mix Fiestas de Quito' : cfg.nombre));
+  a.onerror = () => { if (cfg.on) estado(mix() ? 'No se encontró el mix' : 'Esta emisora no responde, elige otra'); };
+
+  function sonar() {
+    $('musFuenteEt').hidden = !quito() || !hayMix; $('musLocal').hidden = !mix(); $('musRadio').hidden = mix();
+    $('musBoton').textContent = cfg.on ? 'Pausar música' : 'Poner música';
+    $('musBoton').setAttribute('aria-pressed', cfg.on);
+    const src = mix() ? MIX : cfg.radio;
+    if (!cfg.on || !src) { a.pause(); estado(cfg.on && !src ? 'Elige una emisora' : ''); return; }
+    if (a.dataset.src !== src) { a.src = src; a.dataset.src = src; a.loop = mix(); }
+    volumen();
+    a.play().catch(() => estado('Toca "Poner música" para empezar'));
+  }
+
+  // Sin búsqueda: las emisoras de Ecuador más votadas. Las HLS (.m3u8) no suenan en un <audio> normal.
+  async function buscar(q) {
+    const filtro = q ? 'name=' + encodeURIComponent(q) : 'countrycode=EC';
+    for (const srv of ['de1', 'fi1', 'de2']) {
+      try {
+        const r = await fetch(`https://${srv}.api.radio-browser.info/json/stations/search?${filtro}&order=votes&reverse=true&hidebroken=true&limit=40`);
+        // En una página https el navegador bloquea las emisoras http: solo se listan las seguras.
+        const lista = (await r.json()).filter(s => !s.hls && (location.protocol === 'https:' ? /^https:/ : /^https?:/).test(s.url_resolved));
+        $('radioSel').replaceChildren(new Option('— Elige una emisora —', ''), ...lista.map(s => new Option(s.name.trim(), s.url_resolved)));
+        if (cfg.radio) {
+          if (![...$('radioSel').options].some(o => o.value === cfg.radio)) $('radioSel').add(new Option(cfg.nombre, cfg.radio), 1);
+          $('radioSel').value = cfg.radio;
+        }
+        if (!lista.length) estado('No encontré emisoras con ese nombre');
+        return;
+      } catch {}
+    }
+    estado('Sin internet: no se pudo cargar la lista de emisoras');
+  }
+
+  $('musVol').value = cfg.vol;
+  $('musFuente').value = cfg.fuenteQuito;
+  $('musFuente').onchange = () => { cfg.fuenteQuito = $('musFuente').value; guardar(); sonar(); };
+  $('musVol').oninput = () => { cfg.vol = +$('musVol').value; volumen(); guardar(); };
+  $('musBoton').onclick = () => { cfg.on = !cfg.on; guardar(); sonar(); };
+  $('radioSel').onchange = () => {
+    cfg.radio = $('radioSel').value; cfg.nombre = $('radioSel').selectedOptions[0].text;
+    if (cfg.radio) cfg.on = true;
+    guardar(); sonar();
+  };
+  let espera;
+  $('radioBuscar').oninput = () => { clearTimeout(espera); espera = setTimeout(() => buscar($('radioBuscar').value.trim()), 500); };
+  // El navegador no deja sonar sin que la persona toque algo: si la música quedó encendida, arranca al primer clic.
+  addEventListener('pointerdown', () => { if (cfg.on && a.paused) sonar(); }, { once: true });
+  buscar('');
+  fetch(MIX, { method: 'HEAD' }).then(r => { hayMix = r.ok; sonar(); }).catch(() => { hayMix = false; sonar(); });
+  return { sonar };
+})();
+
+function tema(t) {
+  document.documentElement.dataset.tema = t;
+  fuegos.poner(t === 'quito');
+  musica.sonar();
+  try { localStorage.setItem('tema', t); } catch {}
+}
+try { $('tema').value = localStorage.getItem('tema') || 'normal'; } catch {}
+tema($('tema').value || 'normal');
+$('tema').onchange = () => tema($('tema').value);
+
+// Cambiar de modo empieza una partida nueva.
+try { $('modo').value = localStorage.getItem('modo') || 'clasico'; } catch {}
+if (!$('modo').value) $('modo').value = 'clasico';
+$('modo').onchange = () => { try { localStorage.setItem('modo', $('modo').value); } catch {} nueva(); };
+try { $('jugadores').value = localStorage.getItem('jugadores') || '2'; } catch {}
+if (!$('jugadores').value) $('jugadores').value = '2';
+$('jugadores').onchange = () => { try { localStorage.setItem('jugadores', $('jugadores').value); } catch {} nueva(); };
+// La dificultad se aplica desde la siguiente jugada de la PC, sin reiniciar la partida.
+try { $('nivel').value = localStorage.getItem('nivel') || 'medio'; } catch {}
+if (!$('nivel').value) $('nivel').value = 'medio';
+$('nivel').onchange = () => { try { localStorage.setItem('nivel', $('nivel').value); } catch {} };
+
+function botonSonido() { $('sonido').textContent = 'Sonido: ' + (audio.on ? 'sí' : 'no'); $('sonido').setAttribute('aria-pressed', audio.on); }
+$('sonido').onclick = () => { audio.on = !audio.on; botonSonido(); };
+botonSonido();
+// Panel de configuración: frases por momento del juego.
+// Un grupo plegable por tema y una fila por momento. La flecha despliega la lista de frases de ese momento;
+// "+" agrega una frase nueva y "−" quita esa frase.
+function itemFrase(lista, texto = '') {
+  const item = document.createElement('div'), campo = document.createElement('input'), quitar = document.createElement('button');
+  item.className = 'cfg-frase';
+  Object.assign(campo, { type: 'text', value: texto, placeholder: 'Escribe la frase…' });
+  campo.setAttribute('aria-label', 'Frase');
+  Object.assign(quitar, { type: 'button', className: 'cfg-menos', textContent: '−', title: 'Quitar esta frase' });
+  quitar.setAttribute('aria-label', 'Quitar esta frase');
+  quitar.onclick = () => { const fila = lista.closest('.cfg-fila'); item.remove(); resumen(fila); };
+  campo.oninput = () => resumen(lista.closest('.cfg-fila'));
+  item.append(campo, quitar);
+  lista.append(item);
+  return campo;
+}
+function resumen(fila) {
+  const frases = [...fila.querySelectorAll('.cfg-frase input')].map(c => c.value.trim()).filter(Boolean);
+  fila.querySelector('.cfg-resumen').textContent = frases.length ? `${frases.length} · ${frases[0]}${frases.length > 1 ? '…' : ''}` : 'sin frase';
+}
+function desplegar(fila, abrir) {
+  fila.querySelector('.cfg-lista').hidden = !abrir;
+  fila.querySelector('.cfg-abrir').setAttribute('aria-expanded', abrir);
+  fila.classList.toggle('abierta', abrir);
+}
+$('cfgFrases').replaceChildren(...GRUPOS_FRASES.map(([titulo, claves], g) => {
+  const grupo = document.createElement('details');
+  grupo.className = 'cfg-grupo';
+  grupo.open = g === 0;
+  grupo.append(Object.assign(document.createElement('summary'), { textContent: titulo }));
+  for (const k of claves) {
+    const fila = document.createElement('div'), cabeza = document.createElement('div'), lista = document.createElement('div');
+    fila.className = 'cfg-fila'; fila.dataset.k = k;
+    cabeza.className = 'cfg-cabeza';
+    const abrir = Object.assign(document.createElement('button'), { type: 'button', className: 'cfg-abrir', title: 'Ver las frases' });
+    abrir.setAttribute('aria-expanded', 'false');
+    const nombre = document.createElement('span');
+    nombre.className = 'cfg-nombre';
+    if (k.startsWith('carta')) nombre.append(Object.assign(document.createElement('b'), { className: 'cfg-naipe', textContent: NOMBRES_FRASES[k] }), ' Al botar ' + (k === 'carta1' ? 'un As' : 'un ' + NOMBRES_FRASES[k]));
+    else nombre.textContent = NOMBRES_FRASES[k];
+    abrir.append(nombre);
+    const mas = Object.assign(document.createElement('button'), { type: 'button', className: 'cfg-mas', textContent: '+', title: 'Agregar una frase' });
+    mas.setAttribute('aria-label', 'Agregar una frase a: ' + NOMBRES_FRASES[k]);
+    abrir.onclick = () => desplegar(fila, lista.hidden);
+    mas.onclick = () => { desplegar(fila, true); itemFrase(lista).focus(); };
+    cabeza.append(abrir, Object.assign(document.createElement('span'), { className: 'cfg-resumen' }), mas);
+    lista.className = 'cfg-lista'; lista.hidden = true;
+    fila.append(cabeza, lista);
+    grupo.append(fila);
+  }
+  return grupo;
+}));
+const llenarFrases = f => document.querySelectorAll('#cfgFrases .cfg-fila').forEach(fila => {
+  const lista = fila.querySelector('.cfg-lista');
+  lista.replaceChildren();
+  (f[fila.dataset.k] || []).forEach(t => itemFrase(lista, t));
+  desplegar(fila, false);
+  resumen(fila);
+});
+$('abrirConfig').onclick = () => {
+  llenarFrases(FRASES);
+  $('config').showModal();
+};
+$('cfgRestaurar').onclick = () => llenarFrases(FRASES_BASE);
+$('cfgGuardar').onclick = () => {
+  FRASES = {};
+  document.querySelectorAll('#cfgFrases .cfg-fila').forEach(fila => { FRASES[fila.dataset.k] = [...fila.querySelectorAll('.cfg-frase input')].map(c => c.value.trim()).filter(Boolean); });
+  try { localStorage.setItem('frases2', JSON.stringify(FRASES)); } catch {}
+  $('config').close();
+};
+
+// Pantalla de victoria: "40" gigante, "¡CUARENTA!", quién ganó y fuegos artificiales.
+function celebrarVictoria() {
+  const yo = st.fin === 0;
+  $('vicQuien').textContent = yo ? (st.n === 4 ? '¡Ganamos, tú y tu pareja!' : '¡Ganaste!') : (st.n === 4 ? 'Ganaron los rivales' : 'Ganó la PC');
+  $('vicPuntos').textContent = `${st.equipos[0]} ${st.pts[0]}  ·  ${st.pts[1]} ${st.equipos[1]}`;
+  setTimeout(() => {
+    if (st.fin === null) return; // ya empezó otra partida
+    $('victoria').hidden = false;
+    fuegos.celebrar();
+    audio.gana();
+    $('vicOtra').focus();
+  }, 1300); // deja ver la última jugada y la frase
+}
+$('vicOtra').onclick = () => { $('victoria').hidden = true; nueva(); };
+$('vicCerrar').onclick = () => { $('victoria').hidden = true; };
+
+// En el celular la sección de música empieza cerrada para que la mesa quede más arriba.
+if (matchMedia('(max-width: 760px)').matches) $('musicaPanel').open = false;
+
+// Botón para ver u ocultar los movimientos de la mesa (se recuerda).
+function verMovimientos(ver) {
+  $('log').hidden = !ver;
+  $('verMov').textContent = ver ? 'Ocultar movimientos' : 'Ver movimientos';
+  $('verMov').setAttribute('aria-expanded', ver);
+  try { localStorage.setItem('movimientos', ver ? 'si' : 'no'); } catch {}
+}
+$('verMov').onclick = () => verMovimientos($('log').hidden);
+try { verMovimientos(localStorage.getItem('movimientos') === 'si'); } catch { verMovimientos(false); }
+
+$('nueva').onclick = nueva;
+nueva();
+</script>
+</body>
+</html>

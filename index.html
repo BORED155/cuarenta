@@ -313,7 +313,7 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
     <div class="cfg-botones"><button value="cancel">Cerrar</button></div>
   </form>
 </dialog>
-<script src="juego.js?v=20261214e"></script>
+<script src="juego.js?v=20261214r38"></script>
 <script>
 let st, timer = null, ocupado = false, ultimoMsg = '';
 const $ = id => document.getElementById(id);
@@ -828,7 +828,7 @@ function nueva() {
   $('dice').className = 'dice'; $('sello').className = 'sello';
   st = nuevaPartida(Math.random, $('modo').value, +$('jugadores').value);
   mostrados[0] = mostrados[1] = null; // redibuja el marcador desde cero
-  $('modoInfo').textContent = `La ronda vale ${st.reglas.ronda}; ${$('modo').value === 'todo2' ? 'desde' : 'en'} ${st.reglas.sinCarton} el cartón ya no cuenta.`;
+  $('modoInfo').textContent = `La ronda vale ${st.reglas.ronda}; ${$('modo').value === 'todo2' ? 'desde' : 'en'} ${st.reglas.sinCarton} el cartón ya no cuenta; en 38 solo se sale con caída.`;
   st.capacidad = 0.7 + Math.random() * 0.3;
   if (st.n === 4) st.log.push(`Tu compañero hoy juega al ${Math.round(st.capacidad * 100)}%`);
   st.log.push(`Modo ${$('modo').selectedOptions[0].text}: ronda ${st.reglas.ronda}, desde ${st.reglas.sinCarton} no cuenta el cartón`);

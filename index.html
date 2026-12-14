@@ -1036,15 +1036,16 @@ try { verMovimientos(localStorage.getItem('movimientos') === 'si'); } catch { ve
 $('nueva').onclick = nueva;
 nueva();
 
-// Sin tocar nada 3 minutos o más: cada minuto sale en la mesa una de estas animaciones al azar (6 s).
-let ultimoToque = Date.now();
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { ultimoToque = Date.now(); document.querySelector('.ocio')?.remove(); });
+// Sin tocar nada 1 minuto: sale y luego cada minuto en la mesa una de estas animaciones al azar (6 s).
+let proximaOcio = Date.now() + 60000;
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { proximaOcio = Date.now() + 60000; document.querySelector('.ocio')?.remove(); });
 setInterval(() => {
-  if (Date.now() - ultimoToque < 180000 || document.hidden) return;
+  if (Date.now() < proximaOcio || document.hidden) return;
+  proximaOcio = Date.now() + 60000;
   const img = Object.assign(document.createElement('img'), { className: 'ocio', alt: '', src: ['img/majorette.gif', 'img/shot.gif'][Math.random() * 2 | 0] });
   img.onanimationend = () => img.remove();
   document.querySelector('.zona').append(img);
-}, 60000);
+}, 2000);
 </script>
 </body>
 </html>

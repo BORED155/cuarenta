@@ -118,8 +118,8 @@ button{background:var(--acento);color:var(--negro);border:0;border-radius:8px;pa
 .carta.sale{animation:none;transition:transform .45s,opacity .45s;opacity:0;transform:translate(var(--dx),var(--dy)) scale(.6)}
 .tag{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--acento);color:var(--negro);font-size:.65rem;font-weight:700;padding:1px 6px;border-radius:8px;white-space:nowrap}
 .sello{position:absolute;left:50%;top:50%;z-index:3;font-size:clamp(2rem,9vw,4rem);font-weight:900;letter-spacing:.02em;color:#ffd23f;-webkit-text-stroke:7px #3a1600;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #c62828) drop-shadow(0 3px 0 #6d0f0f) drop-shadow(0 8px 14px rgba(0,0,0,.55));pointer-events:none;opacity:0;white-space:nowrap;transform:translate(-50%,-50%) rotate(-10deg)}
-.ocio{position:absolute;left:50%;top:50%;z-index:4;width:min(60%,280px);transform:translate(-50%,-50%);pointer-events:none;animation:ocio 6s both}
-@keyframes ocio{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}10%,88%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+.ocio{position:absolute;left:50%;top:50%;z-index:4;width:min(60%,280px);transform:translate(-50%,-50%);pointer-events:none;animation:ocio .6s both}
+@keyframes ocio{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .sello.ver{animation:sello 1.7s var(--retraso,0s) both}
 @keyframes sello{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(3)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-10deg) scale(.9)}26%{transform:translate(-50%,-50%) rotate(-10deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(1.1)}}
 .tablero{position:relative;overflow-x:clip} /* el sello entra a escala 3: sin esto ensancha la página y el celular salta */
@@ -676,6 +676,7 @@ function contarCarton() {
 // Muestra la carta lanzada en la mesa, resalta lo que levanta con su explicación y luego se lleva las cartas.
 // En caída la carta gira un segundo, se para y aparece el sello "¡CAÍDA!".
 function hacer(j, i, eleccion) {
+  quitarOcio();
   ocupado = true; clearTimeout(apuro);
   const antes = [...st.mesa], rondasAntes = st.rondas.length, ult = ultimaRival(st, j);
   const ultimaDeMano = st.manos.flat().length === 1, mazosAntes = st.mazosTerminados || 0;
@@ -1036,14 +1037,13 @@ try { verMovimientos(localStorage.getItem('movimientos') === 'si'); } catch { ve
 $('nueva').onclick = nueva;
 nueva();
 
-// Sin tocar nada 1 minuto: sale y luego cada minuto en la mesa una de estas animaciones al azar (6 s).
-let proximaOcio = Date.now() + 60000;
-for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { proximaOcio = Date.now() + 60000; document.querySelector('.ocio')?.remove(); });
+// Sin tocar nada 1 minuto: sale en la mesa una de estas animaciones al azar y se queda hasta que alguien toque o juegue.
+var proximaOcio = Date.now() + 60000; // var: hacer() puede llamar a quitarOcio antes de llegar aquí
+function quitarOcio() { proximaOcio = Date.now() + 60000; document.querySelector('.ocio')?.remove(); }
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, quitarOcio);
 setInterval(() => {
-  if (Date.now() < proximaOcio || document.hidden) return;
-  proximaOcio = Date.now() + 60000;
+  if (Date.now() < proximaOcio || document.hidden || document.querySelector('.ocio')) return;
   const img = Object.assign(document.createElement('img'), { className: 'ocio', alt: '', src: ['img/majorette.gif', 'img/shot.gif'][Math.random() * 2 | 0] });
-  img.onanimationend = () => img.remove();
   document.querySelector('.zona').append(img);
 }, 2000);
 </script>

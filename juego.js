@@ -72,6 +72,7 @@ function nuevoMazo(st) {
 }
 
 function repartir(st) {
+  st.ultima = null; // ronda nueva: la última carta de la ronda anterior ya no da caída
   const mano = (st.repartidor + 1) % st.n;
   for (let k = 0; k < st.n; k++) {
     const j = (mano + k) % st.n;
@@ -91,7 +92,7 @@ function finDeMazo(st) {
   for (const eq of [0, 1]) {
     const n = st.carton[eq], p = puntosCarton(n);
     if (p && st.pts[eq] >= st.reglas.sinCarton) st.log.push(`${st.equipos[eq]}: en ${st.pts[eq]} el cartón (${n}) no cuenta`);
-    else if (p) { st.cartonPuntos[eq] = p; sumar(st, eq, p, `Cartón de ${n} cartas`, st.equipos[eq]); } // jugadores 0 y 1 son de equipos distintos
+    else if (p) { const antes = st.pts[eq]; sumar(st, eq, p, `Cartón de ${n} cartas`, st.equipos[eq]); st.cartonPuntos[eq] = st.pts[eq] - antes; } // lo que de verdad sumó (tope 40); jugadores 0 y 1 son de equipos distintos
   }
   if (st.fin === null) nuevoMazo(st);
 }
@@ -146,10 +147,10 @@ function elegir(st, j) {
   return mejor;
 }
 
-// Probabilidad de que el siguiente jugador (siempre rival) tenga al menos una carta de esos números,
+// Probabilidad de que otro jugador (por defecto el siguiente, siempre rival) tenga al menos una carta de esos números,
 // contando solo las que aún no se ven: ni lanzadas en este mazo ni en mi mano.
-function probTiene(st, j, numeros) {
-  const h = st.manos[(j + 1) % st.n].length, mano = st.manos[j];
+function probTiene(st, j, numeros, otro = (j + 1) % st.n) {
+  const h = st.manos[otro].length, mano = st.manos[j];
   const quedan = v => Math.max(0, 4 - (st.vistos[v] || 0) - mano.filter(c => c.v === v).length);
   let total = 0;
   for (let v = 1; v <= 10; v++) total += quedan(v);
@@ -161,10 +162,12 @@ function probTiene(st, j, numeros) {
   return 1 - ninguna;
 }
 
-// "Viejo sabido": por cada carta y cada forma de levantar suma lo que gana (caída, limpia, cartón)
+// "Avispado": por cada carta y cada forma de levantar suma lo que gana (caída, limpia, cartón)
 // y resta lo que arriesga: que el rival le caiga a la carta botada o se lleve la mesa limpia.
 function jugadaSabia(st, j) {
-  const ult = ultimaRival(st, j);
+  const ult = ultimaRival(st, j), eq = j % 2;
+  // El cartón vale menos cerca del final: en sinCarton ya no cuenta, ni el mío ni el del rival.
+  const miCarton = st.pts[eq] >= st.reglas.sinCarton ? 0 : 0.15, suCarton = st.pts[1 - eq] >= st.reglas.sinCarton ? 0 : 0.15;
   let mejor = [0, []], max = -Infinity;
   st.manos[j].forEach((carta, i) => {
     const ops = opciones(carta, st.mesa, ult);
@@ -174,14 +177,18 @@ function jugadaSabia(st, j) {
       if (t.length) {
         if (ult && ult.v === carta.v && t.includes(ult)) s += 2;
         if (!queda.length) s += 2;
-        s += (t.length + 1) * 0.15; // cartón: unos 2 puntos por cada 14 cartas
+        s += (t.length + 1) * miCarton; // cartón: unos 2 puntos por cada 14 cartas
       } else queda.push(carta);
       if (queda.length) {
         const limpian = [];
         for (let v = 1; v <= 10; v++) if (opciones({ v }, queda).some(o => o.length === queda.length)) limpian.push(v);
         s -= 2 * probTiene(st, j, limpian);
         if (!t.length) s -= 2 * probTiene(st, j, [carta.v]); // caída sobre la carta que boto
-        s -= 0.05 * queda.length;
+        // Lo que el rival se llevaría para su cartón: la mejor captura que le dejo, por la chance de tener esa carta.
+        let lleva = 0;
+        for (let v = 1; v <= 10; v++) { const o = opciones({ v }, queda); if (o.length) lleva = Math.max(lleva, (Math.max(...o.map(x => x.length)) + 1) * probTiene(st, j, [v])); }
+        s -= lleva * suCarton;
+        if (st.n === 4) s += ayuda(st, j, queda, limpian, miCarton);
       }
       if (s > max) { max = s; mejor = [i, t]; }
     }
@@ -189,14 +196,28 @@ function jugadaSabia(st, j) {
   return mejor;
 }
 
-// "Guambra coco": casi siempre lanza cualquier carta; a veces sí ve la buena jugada.
+// Con 4 jugadores, después del rival juega mi compañero: lo que le dejo en la mesa para él.
+// Conteo: probabilidad de que el compañero tenga la carta que levanta, por la de que el rival
+// no se lo lleve antes (no tenga esa misma carta).
+function ayuda(st, j, queda, limpian, miCarton) {
+  const comp = (j + 2) % st.n;
+  let s = 2 * probTiene(st, j, limpian, comp) * (1 - probTiene(st, j, limpian)); // limpia para el compañero
+  let lleva = 0;
+  for (let v = 1; v <= 10; v++) {
+    const o = opciones({ v }, queda);
+    if (o.length) lleva = Math.max(lleva, (Math.max(...o.map(x => x.length)) + 1) * probTiene(st, j, [v], comp) * (1 - probTiene(st, j, [v])));
+  }
+  return s + lleva * miCarton;
+}
+
+// "Mushpo": casi siempre lanza cualquier carta; a veces sí ve la buena jugada.
 function jugadaFacil(st, j) {
   const mano = st.manos[j];
   const i = st.rnd() < .35 ? elegir(st, j) : Math.floor(st.rnd() * mano.length);
   return [i, captura(mano[i], st.mesa, ultimaRival(st, j))];
 }
 
-// Nivel de la PC: 'facil' (Guambra coco), 'medio' (Si estudias, veee) o 'dificil' (Viejo sabido).
+// Nivel de la PC: 'facil' (Mushpo), 'medio' (Entrenadito te veo) o 'dificil' (Avispado).
 // Devuelve [índice de la carta, cartas que levanta].
 function decidir(st, j, nivel = 'medio') {
   if (nivel === 'facil') return jugadaFacil(st, j);

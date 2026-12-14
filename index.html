@@ -75,6 +75,7 @@ button{background:var(--acento);color:var(--negro);border:0;border-radius:8px;pa
 .zona{padding:14px;border-radius:30px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.08) 3px 7px,transparent 7px 13px),linear-gradient(145deg,var(--madera-claro),var(--madera) 40%,var(--madera-oscuro));box-shadow:inset 0 2px 1px rgba(255,255,255,.25),inset 0 -3px 2px rgba(0,0,0,.4),0 4px 6px rgba(0,0,0,.3),0 18px 40px rgba(0,0,0,.5)}
 .mesa{width:100%;height:100%;align-content:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),var(--fieltro);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 6px 30px rgba(0,0,0,.55)}
 .zona{container-type:inline-size}
+.ronda-marca{position:absolute;right:26px;bottom:22px;z-index:1;pointer-events:none;color:#fff;opacity:.35;font-weight:900;font-size:clamp(.8rem,3.2cqi,1.3rem);text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .mesa .carta{font-size:clamp(11px,3.2cqw,17px)} /* las cartas de la mesa crecen con la mesa */
 .arriba .grupo{flex-direction:row;gap:10px}
 /* Naipe como el que se usa en Ecuador: índices en dos esquinas, pintas ordenadas y figuras con marco. */
@@ -102,13 +103,19 @@ button{background:var(--acento);color:var(--negro);border:0;border-radius:8px;pa
 .conteo{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:16px}
 .ct-caja{background:var(--panel-solido,#14213d);color:#fff;border:2px solid var(--acento);border-radius:18px;padding:20px 24px;max-width:560px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .ct-caja h3{margin:0;font-size:1.2rem;color:var(--acento)}
-.ct-pilas{display:flex;align-items:center;justify-content:center;gap:110px;min-height:100px}
+.ct-pilas{display:flex;align-items:center;justify-content:center;gap:24px;min-height:100px}
+.ct-caja{max-width:760px}
+.ct-lados{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;width:100%}
+.ct-lado{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:150px}
+.ct-lado h4{margin:0;font-size:1.05rem}
+.historia h3{margin:8px 0 0;font-size:1.05rem}
+.historia p{opacity:1;font-size:.95rem;line-height:1.5}
 .ct-pila{position:relative;width:58px;height:82px}
 .ct-pila .carta{position:absolute;left:0;top:0;font-size:13px}
 .ct-contadas .carta{animation:contar .32s ease-out}
-@keyframes contar{from{transform:translateX(-168px) rotate(-20deg)}}
+@keyframes contar{from{transform:translateX(-82px) rotate(-20deg)}}
 .ct-num{display:flex;align-items:baseline;gap:18px;justify-content:center;font-weight:900;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums;min-height:1em}
-#ctExtra{color:var(--acento)}
+#ctX0,#ctX1{color:var(--acento)}
 .ct-rima{margin:0;font-size:1rem;line-height:1.6}
 .ct-rima span{opacity:.3;transition:opacity .2s}
 .ct-rima span.dicho{opacity:1;color:var(--acento)}
@@ -199,14 +206,19 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
     </select>
   </label>
   <label>Dificultad
-    <select id="nivel" title="Cómo juega la computadora">
-      <option value="facil">Fácil (Guambra coco)</option>
-      <option value="medio">Medio (Si estudias, veee)</option>
-      <option value="dificil">Difícil (Viejo sabido)</option>
+    <select id="nivel" title="Cómo juegan los rivales; tu compañero siempre juega como Avispado">
+      <option value="facil">Fácil (Mushpo)</option>
+      <option value="medio">Medio (Entrenadito te veo)</option>
+      <option value="dificil">Difícil (Avispado)</option>
     </select>
+  </label>
+  <label>Velocidad <span id="velTxt"></span>
+    <input id="vel" type="range" min="0.5" max="3" step="0.25" value="1" title="Más a la derecha, la computadora juega y cuenta más rápido">
   </label>
   <button id="nueva">Nueva partida</button>
   <button id="sonido" class="sec" aria-pressed="true">Sonido: sí</button>
+  <button id="canelasBtn" class="sec" aria-pressed="true">Haber las canelas: sí</button>
+  <button id="abrirHistoria" class="sec">Historia del 40 y de Quito</button>
   <button id="abrirConfig" class="sec">Configuración</button>
   <details class="musica" id="musicaPanel" open>
     <summary>Música de fondo</summary>
@@ -235,6 +247,7 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
   <div class="zona">
     <div id="mesa" class="fila mesa"></div>
     <div id="sello" class="sello" aria-hidden="true"></div>
+    <div id="rondaMarca" class="ronda-marca"></div>
   </div>
   <div id="victoria" class="victoria" role="dialog" aria-modal="true" aria-labelledby="vicTitulo" hidden>
     <div class="vic-caja">
@@ -248,14 +261,14 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
   </div>
   <div id="conteo" class="conteo" role="status" hidden>
     <div class="ct-caja">
-      <h3 id="ctTitulo"></h3>
-      <div class="ct-num"><span id="ctN">0</span><span id="ctExtra"></span></div>
-      <div class="ct-pilas">
-        <div id="ctMazo" class="ct-pila"></div>
-        <div id="ctContadas" class="ct-pila ct-contadas"></div>
+      <h3>Cuenta cartón</h3>
+      <div class="ct-lados">
+        <div class="ct-lado"><h4 id="ctT0"></h4><div class="ct-num"><span id="ctN0">0</span><span id="ctX0"></span></div>
+          <div class="ct-pilas"><div id="ctM0" class="ct-pila"></div><div id="ctC0" class="ct-pila ct-contadas"></div></div><p id="ctR0" class="ct-res"></p></div>
+        <div class="ct-lado"><h4 id="ctT1"></h4><div class="ct-num"><span id="ctN1">0</span><span id="ctX1"></span></div>
+          <div class="ct-pilas"><div id="ctM1" class="ct-pila"></div><div id="ctC1" class="ct-pila ct-contadas"></div></div><p id="ctR1" class="ct-res"></p></div>
       </div>
       <p id="ctRima" class="ct-rima"></p>
-      <p id="ctResultado" class="ct-res"></p>
     </div>
   </div>
   <div id="lado-der" class="lado der"></div>
@@ -283,7 +296,20 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
     </div>
   </form>
 </dialog>
-<script src="juego.js?v=20261212b"></script>
+<dialog id="historia" class="historia" aria-labelledby="hisTitulo">
+  <form method="dialog">
+    <h2 id="hisTitulo">El Cuarenta y las Fiestas de Quito</h2>
+    <h3>El Cuarenta</h3>
+    <p>El Cuarenta es el juego de cartas más querido del Ecuador. Se juega con una baraja de 40 cartas (se quitan los 8, 9 y 10), entre dos personas o en parejas, y gana quien llega primero a 40 puntos. Su origen no está documentado con certeza: se cree que viene de juegos europeos de "pesca" de cartas, como la escoba o el casino, que llegaron con los españoles y se fueron transformando en el país.</p>
+    <p>Con los años el Cuarenta tomó un lenguaje propio: la <b>caída</b> (levantar con la misma carta que acaba de botar el rival), la <b>limpia</b> (dejar la mesa vacía), la <b>ronda</b> (tres cartas iguales al repartir), el <b>cartón</b> (las cartas que cada uno se llevó, contadas al final del mazo) y el marcador con <b>perros</b> y <b>tantos</b>. Lo más famoso es la picardía: las frases, los apodos de las cartas y el "cantar" cada jugada en voz alta.</p>
+    <p>Se juega en las casas, en las tiendas de barrio y en campeonatos, sobre todo en diciembre, cuando los campeonatos de Cuarenta son parte de las fiestas de muchos barrios.</p>
+    <h3>Las Fiestas de Quito</h3>
+    <p>Cada diciembre Quito celebra su fundación española como San Francisco de Quito, el 6 de diciembre de 1534. Las fiestas, como se conocen hoy, empezaron a organizarse a fines de la década de 1950 y con el tiempo se volvieron la gran celebración de la ciudad.</p>
+    <p>Son días de chivas con banda de pueblo recorriendo la ciudad, desfiles, serenatas, la elección de la Reina de Quito, coches de madera, conciertos y el canelazo caliente (el de "¡Haber las canelas!"). Suenan pasillos y canciones como "El Chulla Quiteño", y en muchos barrios no faltan los campeonatos de Cuarenta.</p>
+    <div class="cfg-botones"><button value="cancel">Cerrar</button></div>
+  </form>
+</dialog>
+<script src="juego.js?v=20261214c"></script>
 <script>
 let st, timer = null, ocupado = false, ultimoMsg = '';
 const $ = id => document.getElementById(id);
@@ -547,7 +573,7 @@ function elegirForma(i, ops) {
 // (carta boca abajo) que vale 10. Al llegar el quinto se ven los 5 un momento y luego se vuelven carta.
 const mostrados = [0, 0];
 function fichas(j) {
-  const pts = st.pts[j];
+  const pts = st.pts[j] - cartonPendiente[j];
   if (pts === mostrados[j]) return;
   const antes = mostrados[j] ?? 0; // null = partida nueva
   mostrados[j] = pts;
@@ -569,10 +595,12 @@ const lado = j => j === 0 ? 'abajo' : st.n === 2 ? 'arriba' : ['', 'der', 'arrib
 
 function render() {
   for (const j of [0, 1]) {
-    $('p' + j).textContent = st.pts[j]; $('c' + j).textContent = 'cartón ' + st.carton[j];
+    $('p' + j).textContent = st.pts[j] - cartonPendiente[j]; // el cartón no se sabe hasta contarlo, como en la mesa
     fichas(j);
   }
   $('mazo').textContent = 'Mazo: ' + st.mazo.length;
+  const porReparto = 5 * st.n; // cada reparto da 5 cartas a cada jugador
+  $('rondaMarca').textContent = `Ronda ${(40 - st.mazo.length) / porReparto} de ${40 / porReparto}`;
   $('n0').textContent = st.equipos[0]; $('n1').textContent = st.equipos[1];
   // Cada jugador de la computadora en su lado de la mesa; se resalta a quien le toca.
   $('tablero').style.setProperty('--lados', st.n === 4 ? '160px' : '0px');
@@ -599,7 +627,7 @@ function render() {
     return d;
   }));
   $('log').textContent = st.log.slice(-40).reverse().join('\n'); // lo último arriba
-  if (st.fin !== null) $('msg').textContent = st.fin === 0 ? (st.n === 4 ? '¡Ganaron tú y tu pareja! 🎉' : '¡Ganaste! 🎉') : (st.n === 4 ? 'Ganaron los rivales' : 'Ganó la computadora');
+  if (st.fin !== null && !cartonPendiente.some(Boolean)) $('msg').textContent = st.fin === 0 ? (st.n === 4 ? '¡Ganaron tú y tu pareja! 🎉' : '¡Ganaste! 🎉') : (st.n === 4 ? 'Ganaron los rivales' : 'Ganó la computadora');
 }
 
 // Lo que recuerda la mesa para elegir la frase justa: la jugada anterior, cartas ya lanzadas en este mazo,
@@ -635,41 +663,59 @@ function botica() {
 // Conteo del cartón como en la mesa: las cartas pasan una a una a velocidad media mientras se ilumina
 // "Taita y mama se fue a misa…". El número llega hasta 19 y desde la carta 20 aparece al lado otro número
 // que empieza en 6 (20 = 6, 21 = 7…). Si termina en impar se suma uno.
-let conteoId = 0;
+// Se cuentan los dos equipos a la vez; sus puntos de cartón (cartonPendiente) recién suben al marcador al terminar el conteo.
+// Velocidad del juego (barra del panel): divide las esperas; 1 = normal.
+let vel = 1;
+try { vel = +localStorage.getItem('velocidad') || 1; } catch {}
+const T = ms => ms / vel;
+$('vel').value = vel;
+const velTexto = () => $('velTxt').textContent = vel < 1 ? '(lento)' : vel > 1 ? `(rápido ×${vel})` : '(normal)';
+velTexto();
+$('vel').oninput = () => { vel = +$('vel').value; velTexto(); try { localStorage.setItem('velocidad', vel); } catch {} };
+let conteoId = 0, cartonPendiente = [0, 0];
 function contarCarton() {
-  const id = ++conteoId, c = st.ultimoCarton, eq = c[0] >= c[1] ? 0 : 1, n = c[eq];
+  const id = conteoId, ns = st.ultimoCarton, max = Math.max(...ns);
   const palabras = 'Taita y mama se fue a misa, taita y mama ha de volver, cuando vuelva taita y mama, yo ya cuento'.split(' ');
   const todas = [...palabras, 'dieciséis,', 'diecisiete,', 'dieciocho,', 'diecinueve'];
   const dorso = transform => Object.assign(document.createElement('div'), { className: 'carta dorso' }, { style: `transform:${transform}` });
-  $('ctTitulo').textContent = `Cuenta cartón: ${st.equipos[eq]}`;
   $('ctRima').replaceChildren(...todas.map(w => Object.assign(document.createElement('span'), { textContent: w + ' ' })));
-  $('ctN').textContent = '0'; $('ctExtra').textContent = ''; $('ctResultado').textContent = '';
-  $('ctMazo').replaceChildren(...Array.from({ length: n }, (_, k) => dorso(`translate(${-k * .5}px,${-k * .5}px)`)));
-  $('ctContadas').replaceChildren();
+  for (const eq of [0, 1]) {
+    $('ctT' + eq).textContent = st.equipos[eq];
+    $('ctN' + eq).textContent = '0'; $('ctX' + eq).textContent = ''; $('ctR' + eq).textContent = '';
+    $('ctM' + eq).replaceChildren(...Array.from({ length: ns[eq] }, (_, k) => dorso(`translate(${-k * .5}px,${-k * .5}px)`)));
+    $('ctC' + eq).replaceChildren();
+  }
   $('conteo').hidden = false;
   return new Promise(fin => {
     let k = 0;
     const paso = () => {
       if (id !== conteoId) return fin(); // empezó otra partida: se corta el conteo
-      if (k === n) return terminar();
+      if (k === max) return terminar();
       k++;
-      $('ctMazo').lastElementChild?.remove();
-      $('ctContadas').append(dorso(`translate(${k * .5}px,${-k * .5}px) rotate(${(Math.random() - .5) * 8}deg)`));
+      for (const eq of [0, 1]) {
+        if (k > ns[eq]) continue; // este equipo ya terminó de contar
+        $('ctM' + eq).lastElementChild?.remove();
+        $('ctC' + eq).append(dorso(`translate(${k * .5}px,${-k * .5}px) rotate(${(Math.random() - .5) * 8}deg)`));
+        if (k <= 19) $('ctN' + eq).textContent = k; else $('ctX' + eq).textContent = k - 14;
+      }
       audio.carta();
-      if (k <= 19) $('ctN').textContent = k; else $('ctExtra').textContent = k - 14;
       // La rima se reparte en las primeras 15 cartas; luego dieciséis… diecinueve, una por carta.
       const dichas = k <= 15 ? Math.ceil(k * palabras.length / 15) : palabras.length + Math.min(k, 19) - 15;
       [...$('ctRima').children].forEach((s, w) => s.classList.toggle('dicho', w < dichas));
-      setTimeout(paso, 380);
+      setTimeout(paso, T(380));
     };
     const terminar = () => {
-      const cuenta = n - 14;
-      if (n >= 20 && cuenta % 2) $('ctExtra').textContent = `${cuenta} +1`; // impar: se suma uno
-      $('ctResultado').textContent = n < 20 ? `${n} cartas: no llega a 20, sin puntos de cartón`
-        : st.cartonPuntos[eq] ? `¡Cartón de ${puntosCarton(n)} puntos!` : `Está en ${st.pts[eq]}: el cartón no cuenta`;
-      setTimeout(() => { if (id === conteoId) $('conteo').hidden = true; fin(); }, 2400);
+      for (const eq of [0, 1]) {
+        const n = ns[eq], cuenta = n - 14;
+        if (n >= 20 && cuenta % 2) $('ctX' + eq).textContent = `${cuenta} +1`; // impar: se suma uno
+        $('ctR' + eq).textContent = n < 20 ? `${n} cartas: no llega a 20`
+          : st.cartonPuntos[eq] ? `¡Cartón de ${puntosCarton(n)} puntos!`
+          : st.pts[eq] >= st.reglas.sinCarton ? `Está en ${st.pts[eq]}: el cartón no cuenta` : 'La partida ya se ganó';
+      }
+      cartonPendiente = [0, 0]; render();
+      setTimeout(() => { if (id === conteoId) $('conteo').hidden = true; fin(); }, T(2400));
     };
-    setTimeout(paso, 600);
+    setTimeout(paso, T(400));
   });
 }
 
@@ -681,6 +727,7 @@ function hacer(j, i, eleccion) {
   const antes = [...st.mesa], rondasAntes = st.rondas.length, ult = ultimaRival(st, j);
   const ultimaDeMano = st.manos.flat().length === 1, mazosAntes = st.mazosTerminados || 0;
   const r = jugar(st, j, i, eleccion), e = explicar(r.carta, r.tomadas, ult), toma = r.tomadas.length > 0;
+  if ((st.mazosTerminados || 0) > mazosAntes) cartonPendiente = [...st.cartonPuntos];
   vistos[r.carta.v] = (vistos[r.carta.v] || 0) + 1;
   if (r.caida) racha = racha.eq === j % 2 ? { eq: racha.eq, n: racha.n + 1 } : { eq: j % 2, n: 1 };
   if (toma) levantoMano[j % 2] = true;
@@ -703,7 +750,7 @@ function hacer(j, i, eleccion) {
     sello(r.limpia ? '¡CAÍDA Y LIMPIA!' : '¡CAÍDA!', 1.05);
     audio.caida();
     if (r.limpia) audio.limpia(1.5);
-    setTimeout(() => { decir(quien, tipo); fuegos.fiesta(); }, 1100); // habla cuando la carta deja de girar
+    setTimeout(() => { decir(quien, tipo); fuegos.fiesta(); }, T(1100)); // habla cuando la carta deja de girar
   } else {
     if (r.limpia) { sello('¡LIMPIA!', 0.3); audio.limpia(); }
     decir(quien, tipo);
@@ -719,12 +766,13 @@ function hacer(j, i, eleccion) {
         decir(j, 'cuentaCarton');
         ocupado = true; render();
         const id = conteoId;
-        setTimeout(() => { if (conteoId === id) contarCarton().then(() => { if (conteoId !== id + 1) return; ocupado = false; render(); seguir(); }); }, 1200);
+        const sigue = () => conteoId === id;
+        setTimeout(() => sigue() && contarCarton().then(() => { if (!sigue()) return; ocupado = false; render(); seguir(); }), T(300));
         return;
       }
       seguir();
-    }, toma ? 450 : 0);
-  }, r.caida ? 3000 : toma ? 2300 : 900);
+    }, toma ? T(450) : 0);
+  }, T(r.caida ? 3000 : toma ? 2300 : 900));
 
   function seguir() {
       if (st.fin !== null) {
@@ -742,13 +790,17 @@ function hacer(j, i, eleccion) {
   }
 }
 
+// La dificultad elegida es de los rivales. Tu compañero juega Avispado, pero cada partida le toca una capacidad
+// al azar entre 70 y 100%: en esa proporción de jugadas piensa como Avispado y en las demás como Entrenadito.
+const nivelPC = j => st.n === 4 && j === 2 ? (Math.random() < st.capacidad ? 'dificil' : 'medio') : $('nivel').value;
+
 function turnoPC() {
   if (st.fin === null && st.turno !== 0) {
     ocupado = true;
-    const j = st.turno, [k, levanta] = decidir(st, j, $('nivel').value), ult = ultimaRival(st, j); // según la dificultad
+    const j = st.turno, [k, levanta] = decidir(st, j, nivelPC(j)), ult = ultimaRival(st, j);
     const avisa = ult && st.manos[j][k].v === ult.v && Math.random() < .5; // "Con esta te caigo"
     if (avisa) decir(j, 'conEsta');
-    timer = setTimeout(() => hacer(j, k, levanta), avisa ? 1800 : 900);
+    timer = setTimeout(() => hacer(j, k, levanta), T(avisa ? 1800 : 900));
   } else if (st.fin === null) {
     // Si te demoras, alguien de la mesa te apura.
     clearTimeout(apuro);
@@ -765,12 +817,14 @@ function miJugada(i) {
 }
 
 function nueva() {
-  clearTimeout(timer); clearTimeout(apuro); conteoId++; $('conteo').hidden = true; $('victoria').hidden = true; ocupado = false; eligiendo = null; ultimoMsg = '';
+  clearTimeout(timer); clearTimeout(apuro); conteoId++; $('conteo').hidden = true; $('victoria').hidden = true; ocupado = false; eligiendo = null; ultimoMsg = ''; cartonPendiente = [0, 0];
   anterior = null; vistos = {}; racha = { eq: -1, n: 0 }; levantoMano = [false, false]; secas = [0, 0];
   $('dice').className = 'dice'; $('sello').className = 'sello';
   st = nuevaPartida(Math.random, $('modo').value, +$('jugadores').value);
   mostrados[0] = mostrados[1] = null; // redibuja el marcador desde cero
   $('modoInfo').textContent = `La ronda vale ${st.reglas.ronda}; ${$('modo').value === 'todo2' ? 'desde' : 'en'} ${st.reglas.sinCarton} el cartón ya no cuenta.`;
+  st.capacidad = 0.7 + Math.random() * 0.3;
+  if (st.n === 4) st.log.push(`Tu compañero hoy juega al ${Math.round(st.capacidad * 100)}%`);
   st.log.push(`Modo ${$('modo').selectedOptions[0].text}: ronda ${st.reglas.ronda}, desde ${st.reglas.sinCarton} no cuenta el cartón`);
   $('msg').textContent = '';
   if (st.fin !== null) { decir(st.cuatroIguales, 'gana'); celebrarVictoria(); } // le salieron 4 iguales: gana de una
@@ -993,6 +1047,7 @@ const llenarFrases = f => document.querySelectorAll('#cfgFrases .cfg-fila').forE
   desplegar(fila, false);
   resumen(fila);
 });
+$('abrirHistoria').onclick = () => $('historia').showModal();
 $('abrirConfig').onclick = () => {
   llenarFrases(FRASES);
   $('config').showModal();
@@ -1016,7 +1071,7 @@ function celebrarVictoria() {
     fuegos.celebrar();
     audio.gana();
     $('vicOtra').focus();
-  }, 1300); // deja ver la última jugada y la frase
+  }, T(1300)); // deja ver la última jugada y la frase
 }
 $('vicOtra').onclick = () => { $('victoria').hidden = true; nueva(); };
 $('vicCerrar').onclick = () => { $('victoria').hidden = true; };
@@ -1049,9 +1104,13 @@ setInterval(() => {
 
 // "Haber las canelas": suena al azar; después de sonar pasa al menos 1 minuto sin sonar.
 const canelas = new Audio('sonidos/canelas.mp3');
-let canelasDesde = Date.now() + 60000;
+let canelasDesde = Date.now() + 60000, canelasOn = true;
+try { canelasOn = localStorage.getItem('canelas') !== 'no'; } catch {}
+const botonCanelas = () => { $('canelasBtn').textContent = 'Haber las canelas: ' + (canelasOn ? 'sí' : 'no'); $('canelasBtn').setAttribute('aria-pressed', canelasOn); };
+botonCanelas();
+$('canelasBtn').onclick = () => { canelasOn = !canelasOn; botonCanelas(); if (!canelasOn) canelas.pause(); try { localStorage.setItem('canelas', canelasOn ? 'si' : 'no'); } catch {} };
 setInterval(() => {
-  if (!audio.on || document.hidden || Date.now() < canelasDesde || Math.random() > 0.1) return; // 10% cada 5 s: ~50 s más en promedio
+  if (!audio.on || !canelasOn || document.hidden || Date.now() < canelasDesde || Math.random() > 0.1) return; // 10% cada 5 s: ~50 s más en promedio
   canelasDesde = Date.now() + 60000;
   canelas.currentTime = 0; canelas.play().catch(() => {}); // sin un toque previo el navegador no deja sonar: se intenta la próxima
 }, 5000);

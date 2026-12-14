@@ -6,7 +6,7 @@ El juego de cartas tradicional de Ecuador, en el navegador: 1 contra 1 o en pare
 
 - Caída, limpia, ronda, escalera y suma; puedes elegir cómo levantar cuando hay varias formas.
 - Cartón contado como en la mesa ("Taita y mama se fue a misa…"), tantos con fósforos y perros con cartas boca abajo.
-- Modos Clásico y Todo 2, y tres dificultades: Guambra coco, Si estudias veee y Viejo sabido.
+- Modos Clásico y Todo 2, y tres dificultades: Mushpo, Entrenadito te veo y Avispado.
 - Temas Normal, Moderno y Fiestas de Quito, frases quiteñas editables y radio en línea.
 
 ## En la computadora

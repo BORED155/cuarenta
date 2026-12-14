@@ -28,6 +28,15 @@ const r2 = J.jugar(s2, 0, 0);
 assert(!r2.caida && r2.limpia);
 assert.equal(s2.pts[0], 2);
 
+// la última carta de la ronda anterior no da caída en la ronda nueva (la limpia sí cuenta)
+const s3 = J.nuevaPartida(() => 0.5);
+s3.mesa = []; s3.manos = [[], [c(4)]]; s3.mazo = [1, 2, 3, 5, 6, 7, 8, 9, 10, 1].map(v => c(v)); s3.pts = [0, 0]; s3.fin = null; s3.n = 2;
+J.jugar(s3, 1, 0); // el rival cierra la ronda botando un 4
+s3.manos[0] = [c(4, '♥')];
+const r3 = J.jugar(s3, 0, 0);
+assert(!r3.caida && r3.limpia);
+assert.equal(s3.pts[0], 2);
+
 // Todo 2: ronda vale 2 y desde 30 el cartón no cuenta; en clásico a 30 sí cuenta.
 for (const [modo, esperado] of [['clasico', 4], ['todo2', 2]]) {
   const p = J.nuevaPartida(() => 0.5, modo);

@@ -64,6 +64,9 @@ button{background:var(--acento);color:var(--negro);border:0;border-radius:8px;pa
 .lado.arriba{grid-area:arriba}.lado.izq{grid-area:izq}.lado.der{grid-area:der}
 .abajo{grid-area:abajo;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .grupo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:12px;transition:background .2s}
+.dealer{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#111;font:900 .85rem/1 system-ui,sans-serif;border:3px dashed #d6232a;box-shadow:0 2px 6px rgba(0,0,0,.5);flex:none}
+.mano-dealer{display:flex;justify-content:center;min-height:0}
+.mano-dealer:empty{display:none}
 .grupo.activo{background:var(--panel);outline:2px solid var(--acento)}
 .grupo .cartas{display:flex}
 .grupo .carta.dorso{font-size:12px}
@@ -226,11 +229,11 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
     <label>Volumen <input id="musVol" type="range" min="0" max="1" step="0.05"></label>
     <label id="musFuenteEt">Fuente
       <select id="musFuente">
-        <option value="mix">Mix Fiestas de Quito</option>
+        <option value="mix">El Chulla Quiteño</option>
         <option value="radio">Radio en línea</option>
       </select>
     </label>
-    <p id="musLocal" class="etq">Mix Fiestas de Quito: El Chulla Quiteño, El Canelazo, Chimbacalle</p>
+    <p id="musLocal" class="etq">El Chulla Quiteño</p>
     <div id="musRadio">
       <label>Emisora <select id="radioSel"></select></label>
       <input id="radioBuscar" type="search" placeholder="Buscar otra emisora…" aria-label="Buscar emisora por nombre">
@@ -276,6 +279,7 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
   <div class="abajo">
     <div id="msg" aria-live="polite"></div>
     <div id="mano" class="fila"></div>
+    <div id="manoDealer" class="mano-dealer"></div>
   </div>
   <div class="marcador">
     <div class="pts"><small id="n0">Tú</small><b id="p0">0</b><div class="fichas" id="f0" aria-hidden="true"></div><small id="c0"></small></div>
@@ -309,7 +313,7 @@ button.sec{background:transparent;border:1px solid currentColor;color:inherit}
     <div class="cfg-botones"><button value="cancel">Cerrar</button></div>
   </form>
 </dialog>
-<script src="juego.js?v=20261214c"></script>
+<script src="juego.js?v=20261214e"></script>
 <script>
 let st, timer = null, ocupado = false, ultimoMsg = '';
 const $ = id => document.getElementById(id);
@@ -318,7 +322,7 @@ const nom = c => nombre(c.v) + c.p;
 // Frases de mesa quiteña. El usuario las cambia en Configuración (se guardan en localStorage).
 // Cada momento del juego tiene su frase quiteña (las dio el usuario). Se editan en Configuración.
 const NOMBRES_FRASES = {
-  caida: 'Caída (al del turno anterior)', caidaQ: 'Caída con una Q', caidaSeguida: 'Tu equipo cae 2 o más veces seguidas',
+  caida: 'Caída (al del turno anterior)', caidaSeguida: 'Tu equipo cae 2 o más veces seguidas',
   caidaLimpia: 'Caída y limpia', limpia: 'Limpia', marido: 'Limpia justo después de que le cayeron a tu compañero',
   levanta: 'Levanta cartas (suma, igual o escalera)', bota: 'Bota esperando que no le caigan',
   jovencita: 'Alguien bota una carta baja (2 o 3)', as: 'Bota un As', antigua: 'Bota una K después de un As',
@@ -332,7 +336,7 @@ const NOMBRES_FRASES = {
 };
 // Grupos del panel de Configuración.
 const GRUPOS_FRASES = [
-  ['Caídas y limpias', ['caida', 'caidaQ', 'caidaSeguida', 'caidaLimpia', 'limpia', 'marido', 'levanta']],
+  ['Caídas y limpias', ['caida', 'caidaSeguida', 'caidaLimpia', 'limpia', 'marido', 'levanta']],
   ['Al botar una carta', ['bota', 'jovencita', 'as', 'antigua', 'cuatrero', 'repite', 'noHay', 'conEsta']],
   ['Durante la partida', ['fotocopia', 'botica', 'ronda', 'apura', 'panAgua', 'cuentaCarton']],
   ['Al ganar', ['gana', 'zapateros']],
@@ -340,15 +344,14 @@ const GRUPOS_FRASES = [
 ];
 const FRASES_BASE = {
   caida: ['¡Dos por shunsho!', '¡Dos juecito!'],
-  caidaQ: ['¡Culo que me lanzas, culo que te doy!'],
   caidaSeguida: ['¡Dos más juecito!'],
-  caidaLimpia: ['¡Dos juecito!', '¡Dos por shunsho!'],
-  limpia: ['¡Dos juecito!'],
+  caidaLimpia: ['¡Caída y limpia!'],
+  limpia: ['¡Dos de limpia!'],
   marido: ['¡Marido tiene!'],
-  levanta: ['¡Compañero hay!'],
-  bota: ['Salta coneja llucha'],
+  levanta: ['¡Compañero tiene!'],
+  bota: ['Salta coneja llucha...'],
   jovencita: ['Una jovencita, como tu ñaña'],
-  as: ['As que no me caerás, y si me caerás te cagarás'],
+  as: ['As que no me caerás'],
   antigua: ['¡A la antigua!'],
   cuatrero: ['Cuatrero has de ser'],
   repite: ['El que no sabe, repite'],
@@ -358,7 +361,7 @@ const FRASES_BASE = {
   apura: ['¡Dale loco!', 'Muy hablado'],
   fotocopia: ['Aguanta, saco la fotocopia ahí'],
   botica: ['Chuta, como en botica'],
-  ronda: ['¡Dos por guapo!'],
+  ronda: ['¡Dos por guapo!', '¡Dos de ronda, juecito!'],
   cuentaCarton: ['¡Cuenta cartón!'],
   gana: ['¡Cuarentaaa!'],
   zapateros: ['¡Zapateros!'],
@@ -366,7 +369,7 @@ const FRASES_BASE = {
 };
 let FRASES = cargarFrases();
 function cargarFrases() {
-  try { const g = JSON.parse(localStorage.getItem('frases2')); if (g) return { ...FRASES_BASE, ...g }; } catch {}
+  try { const g = JSON.parse(localStorage.getItem('frases3')); if (g) return { ...FRASES_BASE, ...g }; } catch {}
   return structuredClone(FRASES_BASE);
 }
 
@@ -593,14 +596,15 @@ function fichas(j) {
 // Lado de la mesa de cada jugador; el turno va abajo → derecha → arriba → izquierda.
 const lado = j => j === 0 ? 'abajo' : st.n === 2 ? 'arriba' : ['', 'der', 'arriba', 'izq'][j];
 
+// Ficha de quien reparte, como el botón de dealer del póker.
+const fichaDealer = () => Object.assign(document.createElement('span'), { className: 'dealer', textContent: 'D', title: 'Reparte' });
 function render() {
   for (const j of [0, 1]) {
     $('p' + j).textContent = st.pts[j] - cartonPendiente[j]; // el cartón no se sabe hasta contarlo, como en la mesa
     fichas(j);
   }
   $('mazo').textContent = 'Mazo: ' + st.mazo.length;
-  const porReparto = 5 * st.n; // cada reparto da 5 cartas a cada jugador
-  $('rondaMarca').textContent = `Ronda ${(40 - st.mazo.length) / porReparto} de ${40 / porReparto}`;
+  $('rondaMarca').textContent = `Ronda ${st.repartos} de ${40 / (5 * st.n)}`; // 4 rondas en 1 contra 1, 2 en 2 contra 2
   $('n0').textContent = st.equipos[0]; $('n1').textContent = st.equipos[1];
   // Cada jugador de la computadora en su lado de la mesa; se resalta a quien le toca.
   $('tablero').style.setProperty('--lados', st.n === 4 ? '160px' : '0px');
@@ -610,11 +614,13 @@ function render() {
     const g = document.createElement('div'), cartas = document.createElement('div');
     g.className = 'grupo' + (st.turno === j && st.fin === null ? ' activo' : '');
     g.append(Object.assign(document.createElement('span'), { className: 'etq', textContent: st.nombres[j] + (st.n === 4 && j === 2 ? ' (tu pareja)' : '') }), cartas);
+    if (st.repartidor === j) g.append(fichaDealer());
     cartas.className = 'cartas';
     cartas.replaceChildren(...m.map(() => { const d = document.createElement('div'); d.className = 'carta dorso'; return d; }));
     $('lado-' + lado(j)).append(g);
   });
   pintarMesa(st.mesa);
+  $('manoDealer').replaceChildren(...(st.repartidor === 0 ? [fichaDealer()] : []));
   $('mano').className = 'fila' + (st.turno === 0 && st.fin === null && !ocupado ? '' : ' espera');
   $('mano').replaceChildren(...st.manos[0].map((c, i) => {
     const d = cartaEl(c, 'mia' + (eligiendo === i ? ' eligiendo' : '')), medio = (st.manos[0].length - 1) / 2;
@@ -639,7 +645,7 @@ function momento(j, r, e) {
   const rival = anterior && anterior.j % 2 !== j % 2;
   // "Marido tiene": el rival le acaba de caer a tu compañero y tú te llevas la limpia.
   if (r.limpia && st.n === 4 && anterior && anterior.caida && rival) return [j, 'marido'];
-  if (r.caida) return [j, r.carta.v === 9 ? 'caidaQ' : racha.eq === j % 2 && racha.n >= 2 ? 'caidaSeguida' : r.limpia ? 'caidaLimpia' : 'caida'];
+  if (r.caida) return [j, racha.eq === j % 2 && racha.n >= 2 ? 'caidaSeguida' : r.limpia ? 'caidaLimpia' : 'caida'];
   if (r.limpia) return [j, 'limpia'];
   if (r.tomadas.length) return [j, 'levanta'];
   // A tu compañero le cayeron y tú botas la misma carta.
@@ -897,7 +903,7 @@ const fuegos = (() => {
 
 // Música de fondo: el mix local en el tema Fiestas de Quito y radio por internet (radio-browser.info) en los otros.
 const musica = (() => {
-  const a = new Audio(), MIX = 'musica/fiestas-quito.mp3';
+  const a = new Audio(), MIX = 'musica/chulla-quiteno.mp3';
   const cfg = { on: false, vol: .5, radio: '', nombre: '', fuenteQuito: 'mix' };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem('musica'))); } catch {}
   const guardar = () => { try { localStorage.setItem('musica', JSON.stringify(cfg)); } catch {} };
@@ -908,7 +914,7 @@ const musica = (() => {
   const estado = t => { $('musEstado').textContent = t; };
   const volumen = () => { a.volume = cfg.vol; };
   a.onwaiting = () => estado('Cargando…');
-  a.onplaying = () => estado('Sonando: ' + (mix() ? 'Mix Fiestas de Quito' : cfg.nombre));
+  a.onplaying = () => estado('Sonando: ' + (mix() ? 'El Chulla Quiteño' : cfg.nombre));
   a.onerror = () => { if (cfg.on) estado(mix() ? 'No se encontró el mix' : 'Esta emisora no responde, elige otra'); };
 
   function sonar() {
@@ -1056,7 +1062,7 @@ $('cfgRestaurar').onclick = () => llenarFrases(FRASES_BASE);
 $('cfgGuardar').onclick = () => {
   FRASES = {};
   document.querySelectorAll('#cfgFrases .cfg-fila').forEach(fila => { FRASES[fila.dataset.k] = [...fila.querySelectorAll('.cfg-frase input')].map(c => c.value.trim()).filter(Boolean); });
-  try { localStorage.setItem('frases2', JSON.stringify(FRASES)); } catch {}
+  try { localStorage.setItem('frases3', JSON.stringify(FRASES)); } catch {}
   $('config').close();
 };
 

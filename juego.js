@@ -65,13 +65,14 @@ function sumar(st, j, n, motivo, quien = st.nombres[j]) {
 }
 
 function nuevoMazo(st) {
-  st.mazo = barajar(st.rnd); st.mesa = []; st.carton = [0, 0]; st.ultima = null; st.vistos = {}; // vistos: cartas lanzadas por número
+  st.mazo = barajar(st.rnd); st.mesa = []; st.carton = [0, 0]; st.ultima = null; st.vistos = {}; st.repartos = 0; // vistos: cartas lanzadas por número
   st.repartidor = (st.repartidor + 1) % st.n;
   st.log.push(`Mazo nuevo, reparte ${st.nombres[st.repartidor]}`);
   repartir(st);
 }
 
 function repartir(st) {
+  st.repartos++;
   st.ultima = null; // ronda nueva: la última carta de la ronda anterior ya no da caída
   const mano = (st.repartidor + 1) % st.n;
   for (let k = 0; k < st.n; k++) {
@@ -117,7 +118,7 @@ function jugar(st, j, idx, eleccion) {
     st.ultima = { carta, j };
   }
   st.turno = (j + 1) % st.n;
-  if (st.fin === null && st.manos.every(m => !m.length)) st.mazo.length ? repartir(st) : finDeMazo(st);
+  if (st.fin === null && st.manos.every(m => !m.length)) st.mazo.length ? repartir(st) : finDeMazo(st); // se juega todo el mazo: 4 rondas con 2 jugadores, 2 con 4
   return jugada;
 }
 

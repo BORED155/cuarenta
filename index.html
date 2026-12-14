@@ -1043,9 +1043,18 @@ function quitarOcio() { proximaOcio = Date.now() + 60000; document.querySelector
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, quitarOcio);
 setInterval(() => {
   if (Date.now() < proximaOcio || document.hidden || document.querySelector('.ocio')) return;
-  const img = Object.assign(document.createElement('img'), { className: 'ocio', alt: '', src: ['img/majorette.gif', 'img/shot.gif'][Math.random() * 2 | 0] });
+  const img = Object.assign(document.createElement('img'), { className: 'ocio', alt: '', src: ['img/majorette.gif', 'img/shot.gif', 'img/whisky.gif'][Math.random() * 3 | 0] });
   document.querySelector('.zona').append(img);
 }, 2000);
+
+// "Haber las canelas": suena al azar; después de sonar pasa al menos 1 minuto sin sonar.
+const canelas = new Audio('sonidos/canelas.mp3');
+let canelasDesde = Date.now() + 60000;
+setInterval(() => {
+  if (!audio.on || document.hidden || Date.now() < canelasDesde || Math.random() > 0.1) return; // 10% cada 5 s: ~50 s más en promedio
+  canelasDesde = Date.now() + 60000;
+  canelas.currentTime = 0; canelas.play().catch(() => {}); // sin un toque previo el navegador no deja sonar: se intenta la próxima
+}, 5000);
 </script>
 </body>
 </html>
